@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-3.0.1-c8a44a" alt="Version 3.0.1">
+  <img src="https://img.shields.io/badge/version-3.1.0-35c8f0" alt="Version 3.0.1">
   <img src="https://img.shields.io/badge/installation-aucune-2ea043" alt="Aucune installation">
   <img src="https://img.shields.io/badge/OBS-28%2B-302E31?logo=obsstudio&logoColor=white" alt="OBS Studio 28 ou plus">
   <img src="https://img.shields.io/badge/Twitch-chat-9146FF?logo=twitch&logoColor=white" alt="Twitch">
@@ -226,7 +226,7 @@ Elle manque dans `assets/`, ou son nom ne correspond pas exactement a la liste. 
 Pour celui qui maintient le depot : estampille une version avant de pousser, sinon les navigateurs peuvent servir l'ancienne depuis leur cache.
 
 ```bash
-python outils/version.py 3.0.2
+python outils/version.py 3.1.1
 ```
 
 ---

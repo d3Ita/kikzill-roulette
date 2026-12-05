@@ -198,6 +198,8 @@
      ------------------------------------------------------------ */
   const out       = $("#url-out");
   const warn      = $("#warn");
+  const result    = doc.querySelector(".w-result");
+  const etapes    = doc.querySelectorAll("[data-step]");
   const echo      = $("#phrase-echo");
   const copyBtn   = $("#copy");
   const tryBtn    = $("#try");
@@ -232,15 +234,29 @@
     field("recompense").placeholder =
       (entry.mode.trigger || "").replace(/^redeemed\s*/i, "") || entry.mode.title;
 
+    /* Chaque etape s'allume quand elle est renseignee : on voit d'un coup
+       d'oeil ce qu'il reste a faire. */
+    const how0 = (doc.querySelector('[name="lancement"]:checked') || {}).value || "points";
+    const robotOk = field("robot").value !== "autre" || !!value("robotAutre");
+    const faites = {
+      chaine:    !!value("chaine"),
+      lancement: !!phraseFor() && (how0 === "commande" || robotOk),
+      mode:      true
+    };
+    Array.prototype.forEach.call(etapes, function (node) {
+      node.classList.toggle("is-done", !!faites[node.getAttribute("data-step")]);
+    });
+
     const list = troubles();
     if (list.length) {
       warn.hidden = false;
-      warn.textContent = list.join("  ");
+      warn.textContent = list.join(" ");
+      result.hidden = true;
       out.value = "";
-      out.placeholder = "L'adresse apparaitra ici des que les champs ci-dessus seront remplis.";
       copyBtn.disabled = tryBtn.disabled = true;
       echo.textContent = "";
     } else {
+      result.hidden = false;
       warn.hidden = true;
       warn.textContent = "";
       out.value = buildUrl(null);
