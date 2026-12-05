@@ -1,0 +1,485 @@
+/* ============================================================
+   KIKZILL ROULETTE — FEUILLE DE STYLE DES OVERLAYS
+   Depend de tokens.css. Aucune valeur en dur : tout vient des tokens.
+   ============================================================ */
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: transparent;          /* indispensable pour une source OBS */
+  overflow: hidden;
+  font-family: var(--k-font);
+  color: var(--k-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* La scene occupe toute la source OBS, quelle que soit sa taille. */
+.k-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 90px;
+}
+
+/* ------------------------------------------------------------
+   Panneau principal : cadre dore biseaute facon Orokin
+   Deux couches — l'exterieure porte l'or, l'interieure le fond.
+   ------------------------------------------------------------ */
+.k-bevel {
+  --b: var(--k-bevel);
+  clip-path: polygon(
+    var(--b) 0, calc(100% - var(--b)) 0,
+    100% var(--b), 100% calc(100% - var(--b)),
+    calc(100% - var(--b)) 100%, var(--b) 100%,
+    0 calc(100% - var(--b)), 0 var(--b)
+  );
+}
+
+.k-panel {
+  width: 900px;
+  padding: 1.5px;                                   /* epaisseur du lisere dore */
+  background: linear-gradient(150deg,
+    var(--k-gold-bright) 0%, var(--k-gold) 28%,
+    var(--k-gold-deep) 55%, var(--k-gold) 100%);
+  box-shadow: var(--k-shadow-panel), 0 0 70px -20px var(--k-gold-glow);
+  opacity: 0;
+  transform: translateY(18px) scale(0.985);
+  transition: opacity var(--k-t-slow) var(--k-ease-out),
+              transform var(--k-t-slow) var(--k-ease-out);
+}
+.k-panel[hidden] { display: none; }
+.k-panel.is-visible { opacity: 1; transform: translateY(0) scale(1); }
+
+.k-panel__inner {
+  --b: calc(var(--k-bevel) - 1px);
+  background:
+    radial-gradient(120% 80% at 50% -10%, rgba(200,164,74,0.09), transparent 60%),
+    var(--k-panel);
+  padding: 38px 42px 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Ornements d'angle : petits losanges dores, signature Orokin */
+.k-ornament {
+  position: absolute;
+  width: 7px; height: 7px;
+  background: var(--k-gold);
+  transform: rotate(45deg);
+  box-shadow: 0 0 10px var(--k-gold-glow);
+  pointer-events: none;
+}
+.k-ornament--tl { top: 16px;    left: 16px; }
+.k-ornament--tr { top: 16px;    right: 16px; }
+.k-ornament--bl { bottom: 16px; left: 16px; }
+.k-ornament--br { bottom: 16px; right: 16px; }
+
+/* ------------------------------------------------------------
+   Titre
+   ------------------------------------------------------------ */
+.k-title {
+  font-size: var(--k-fs-title);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: var(--k-tracking);
+  text-align: center;
+  color: var(--k-gold-bright);
+  text-shadow: var(--k-shadow-text), 0 0 24px var(--k-gold-glow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+/* Traits dores de part et d'autre du titre */
+.k-title::before, .k-title::after {
+  content: "";
+  height: 1px;
+  width: 90px;
+  background: linear-gradient(90deg, transparent, var(--k-gold));
+}
+.k-title::after { background: linear-gradient(90deg, var(--k-gold), transparent); }
+
+/* ------------------------------------------------------------
+   Rails
+   ------------------------------------------------------------ */
+.k-rails { display: flex; flex-direction: column; gap: 20px; }
+
+.k-rail-label {
+  font-size: var(--k-fs-label);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: var(--k-tracking);
+  color: var(--k-text-gold);
+  text-shadow: var(--k-shadow-text);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.k-rail-label::before {
+  content: "";
+  width: 6px; height: 6px;
+  background: var(--k-gold);
+  transform: rotate(45deg);
+  flex: none;
+}
+
+.k-rail {
+  --b: var(--k-bevel-sm);
+  position: relative;
+  height: var(--k-rail-height);
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0.25) 45%, rgba(0,0,0,0.55)),
+    var(--k-panel-deep);
+  box-shadow: var(--k-inset-deep);
+  clip-path: polygon(
+    var(--b) 0, 100% 0, 100% calc(100% - var(--b)),
+    calc(100% - var(--b)) 100%, 0 100%, 0 var(--b)
+  );
+}
+/* Liseres horizontaux du rail */
+.k-rail::before, .k-rail::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--k-gold-glow) 15%, var(--k-gold-glow) 85%, transparent);
+  z-index: 3;
+  pointer-events: none;
+}
+.k-rail::before { top: 0; }
+.k-rail::after  { bottom: 0; }
+
+/* Trait de scan qui balaie le rail pendant la rotation */
+.k-rail__scan {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 160px;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(90deg,
+    transparent, rgba(200,164,74,0.14) 40%, rgba(242,220,166,0.30) 50%,
+    rgba(200,164,74,0.14) 60%, transparent);
+}
+.k-rail.is-spinning .k-rail__scan {
+  opacity: 1;
+  animation: k-scan 1.6s linear infinite;
+}
+@keyframes k-scan {
+  from { transform: translateX(-160px); }
+  to   { transform: translateX(var(--k-rail-w, 820px)); }
+}
+
+/* Repere central : trait d'energie + losanges dores */
+.k-rail__marker {
+  position: absolute;
+  top: 0; bottom: 0; left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  z-index: 4;
+  background: linear-gradient(180deg, transparent, var(--k-energy) 18%, var(--k-energy) 82%, transparent);
+  box-shadow: 0 0 14px var(--k-energy-glow), 0 0 4px var(--k-energy);
+  pointer-events: none;
+}
+.k-rail__marker::before, .k-rail__marker::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 9px; height: 9px;
+  margin-left: -4.5px;
+  background: var(--k-gold-bright);
+  transform: rotate(45deg);
+  box-shadow: 0 0 12px var(--k-gold-glow);
+}
+.k-rail__marker::before { top: -4px; }
+.k-rail__marker::after  { bottom: -4px; }
+
+/* ------------------------------------------------------------
+   Train de wagons
+   ------------------------------------------------------------ */
+.k-track {
+  position: absolute;
+  top: 0; left: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--k-wagon-gap);
+  padding-inline: var(--k-wagon-gap);
+  will-change: transform;                 /* compositing GPU */
+  transform: translate3d(0, 0, 0);
+}
+
+.k-wagon {
+  --b: var(--k-bevel-sm);
+  position: relative;
+  flex: none;
+  width: var(--k-wagon-size);
+  height: var(--k-wagon-size);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: linear-gradient(165deg, rgba(42,36,26,0.85), rgba(10,9,12,0.9));
+  clip-path: polygon(
+    var(--b) 0, 100% 0, 100% calc(100% - var(--b)),
+    calc(100% - var(--b)) 100%, 0 100%, 0 var(--b)
+  );
+  transition: background var(--k-t-fast) ease;
+}
+
+.k-wagon img {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 5px rgba(0,0,0,0.8));
+}
+/* Image absente : on garde la place sans casser la mise en page */
+.k-wagon img[data-missing] { opacity: 0.25; }
+
+.k-wagon span {
+  font-size: var(--k-fs-wagon);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--k-text-dim);
+  max-width: 94%;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: var(--k-shadow-text);
+}
+
+/* --- Wagon gagnant : cadre dore + halo --- */
+.k-wagon.is-winner { background: linear-gradient(165deg, rgba(90,70,30,0.9), rgba(20,16,10,0.95)); }
+.k-wagon.is-winner::before,
+.k-wagon.is-winner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: inherit;
+  pointer-events: none;
+}
+.k-wagon.is-winner::before {
+  background: linear-gradient(150deg, var(--k-gold-bright), var(--k-gold) 45%, var(--k-gold-deep));
+}
+.k-wagon.is-winner::after {
+  inset: 1.5px;
+  background: linear-gradient(165deg, rgba(74,58,26,0.95), rgba(14,11,8,0.98));
+}
+.k-wagon.is-winner > * { position: relative; z-index: 1; }
+.k-wagon.is-winner span { color: var(--k-gold-bright); }
+.k-wagon.is-winner img  { filter: drop-shadow(0 0 12px var(--k-gold-glow)); }
+.k-wagon.is-winner {
+  box-shadow: 0 0 0 1px var(--k-gold-faint), 0 0 34px -4px var(--k-gold-glow);
+  animation: k-winner-pulse 2.4s var(--k-ease-out) infinite;
+}
+@keyframes k-winner-pulse {
+  0%, 100% { box-shadow: 0 0 0 1px var(--k-gold-faint), 0 0 28px -6px var(--k-gold-glow); }
+  50%      { box-shadow: 0 0 0 1px var(--k-gold-faint), 0 0 46px 0 var(--k-gold-glow); }
+}
+
+/* ------------------------------------------------------------
+   Resultat : cartes du loadout
+   ------------------------------------------------------------ */
+.k-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  opacity: 0;
+  max-height: 0;
+  overflow: hidden;
+  transition: opacity var(--k-t-base) var(--k-ease-out),
+              max-height var(--k-t-slow) var(--k-ease-out);
+}
+.k-result.is-visible { opacity: 1; max-height: 420px; }
+
+.k-result__title {
+  font-size: var(--k-fs-label);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: var(--k-tracking);
+  color: var(--k-text-gold);
+  text-shadow: var(--k-shadow-text);
+}
+
+.k-cards { display: flex; align-items: center; gap: 26px; }
+
+.k-plus {
+  font-size: 30px;
+  font-weight: 300;
+  color: var(--k-gold);
+  text-shadow: 0 0 18px var(--k-gold-glow);
+}
+
+.k-card {
+  --b: var(--k-bevel-sm);
+  position: relative;
+  width: 196px;
+  padding: 1.5px;
+  background: linear-gradient(150deg, var(--k-gold) 0%, var(--k-gold-deep) 50%, var(--k-gold) 100%);
+  clip-path: polygon(
+    var(--b) 0, calc(100% - var(--b)) 0, 100% var(--b),
+    100% 100%, calc(100% - var(--b)) 100%, 0 100%, 0 var(--b)
+  );
+  opacity: 0;
+  transform: translateY(14px) scale(0.96);
+  transition: opacity var(--k-t-base) var(--k-ease-out),
+              transform var(--k-t-base) var(--k-ease-out);
+}
+.k-card.is-revealed {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: drop-shadow(0 0 26px var(--k-gold-glow));
+}
+
+.k-card__inner {
+  --b: calc(var(--k-bevel-sm) - 1px);
+  clip-path: inherit;
+  background:
+    radial-gradient(90% 60% at 50% 0%, rgba(200,164,74,0.14), transparent 70%),
+    linear-gradient(180deg, rgba(26,22,16,0.96), rgba(8,7,10,0.98));
+  padding: 18px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.k-card__img {
+  width: 104px;
+  height: 104px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.9));
+}
+
+.k-card__label {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: var(--k-tracking);
+  color: var(--k-gold);
+}
+
+.k-card__name {
+  font-size: var(--k-fs-name);
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  color: var(--k-text);
+  text-shadow: var(--k-shadow-text), 0 0 20px rgba(200,164,74,0.25);
+  word-break: break-word;
+}
+
+/* ------------------------------------------------------------
+   Filigrane
+   ------------------------------------------------------------ */
+.k-watermark {
+  align-self: flex-end;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: var(--k-tracking);
+  color: var(--k-gold);
+  opacity: 0.45;
+}
+
+/* ------------------------------------------------------------
+   Bouton de test (visible seulement avec ?test=1)
+   ------------------------------------------------------------ */
+.k-test-btn {
+  position: fixed;
+  bottom: 24px; left: 24px;
+  z-index: 50;
+  font-family: var(--k-font);
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--k-void);
+  background: linear-gradient(150deg, var(--k-gold-bright), var(--k-gold));
+  border: none;
+  padding: 12px 22px;
+  cursor: pointer;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+.k-test-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.k-test-btn:focus-visible { outline: 2px solid var(--k-energy); outline-offset: 3px; }
+
+/* ------------------------------------------------------------
+   ACCESSIBILITE — mouvement reduit
+   Le tirage reste identique, seule l'animation disparait.
+   ------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .k-rail.is-spinning .k-rail__scan { opacity: 0; }
+  .k-wagon.is-winner { animation: none; }
+}
+
+/* Texte reserve aux lecteurs d'ecran */
+.k-sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ============================================================
+   PANNEAU DE SECOURS
+   Affiche a l'ecran ce qui empeche l'overlay de demarrer, pour
+   ne pas laisser une source OBS desesperement noire.
+   ============================================================ */
+.k-setup {
+  position: fixed;
+  inset: auto 0 0 0;
+  margin: 0 auto 28px;
+  max-width: 760px;
+  padding: 22px 26px;
+  background: var(--k-panel);
+  border: 1.5px solid var(--k-gold-deep);
+  border-radius: var(--k-bevel-sm);
+  color: var(--k-text);
+  font-family: var(--k-font);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+}
+
+.k-setup__title {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: var(--k-tracking);
+  text-transform: uppercase;
+  color: var(--k-text-gold);
+}
+
+.k-setup__list {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.k-setup__list li + li { margin-top: 8px; }
+
+.k-setup__help {
+  margin: 14px 0 0;
+  font-size: 13.5px;
+  color: var(--k-text-dim);
+}

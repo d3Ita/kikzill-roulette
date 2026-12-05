@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kikzill Roulette — mise en place</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/css/tokens.css">
+  <link rel="stylesheet" href="shared/css/hub.css">
+</head>
+<body>
+
+<header class="w-head">
+  <h1 class="w-title">Kikzill Roulette</h1>
+  <p class="w-sub">
+    Réponds aux questions ci-dessous. À la fin tu obtiens <strong>une adresse à copier</strong>
+    dans OBS, et c'est tout. Aucun fichier à modifier, aucun logiciel à installer.
+  </p>
+</header>
+
+<main class="w-main">
+
+  <!-- Averti si le dossier contient encore des identifiants, avant partage. -->
+  <aside class="w-warn w-warn--share" id="share-warn" role="alert" hidden></aside>
+
+  <!-- ============================================================ 1 -->
+  <section class="w-step">
+    <h2 class="w-step__title"><span class="w-num">1</span> Ta chaîne Twitch</h2>
+
+    <label class="w-in">
+      <span>Le nom de ta chaîne</span>
+      <input name="chaine" type="text" placeholder="ma_chaine" autocomplete="off" spellcheck="false">
+      <small>Tu peux aussi coller l'adresse complète : <code>twitch.tv/ma_chaine</code></small>
+    </label>
+  </section>
+
+  <!-- ============================================================ 2 -->
+  <section class="w-step">
+    <h2 class="w-step__title"><span class="w-num">2</span> Comment tu lances la roulette</h2>
+
+    <div class="w-choices" role="radiogroup" aria-label="Façon de lancer la roulette">
+      <label class="w-choice">
+        <input type="radio" name="lancement" value="points" checked>
+        <span class="w-choice__box">
+          <strong>Avec une récompense de points de chaîne</strong>
+          <em>Un viewer dépense ses points, la roulette part toute seule.</em>
+        </span>
+      </label>
+      <label class="w-choice">
+        <input type="radio" name="lancement" value="commande">
+        <span class="w-choice__box">
+          <strong>En tapant une commande dans le chat</strong>
+          <em>Toi (et tes modérateurs si tu veux) écrivez <code>!roulette</code>.</em>
+        </span>
+      </label>
+    </div>
+
+    <!-- points de chaîne -->
+    <div class="w-when" data-when="points">
+      <label class="w-in">
+        <span>Le nom exact de ta récompense</span>
+        <input name="recompense" type="text" placeholder="Roulette Warframe" autocomplete="off">
+        <small>Écris-le <strong>exactement</strong> comme sur Twitch, majuscules comprises.</small>
+      </label>
+
+      <label class="w-in">
+        <span>Quel robot annonce la récompense dans ton chat ?</span>
+        <select name="robot">
+          <option value="own3d">Own3D</option>
+          <option value="streamelements">StreamElements</option>
+          <option value="nightbot">Nightbot</option>
+          <option value="streamlabs">Streamlabs</option>
+          <option value="moobot">Moobot</option>
+          <option value="autre">Un autre — je donne son nom</option>
+        </select>
+        <small>C'est lui qui écrit « … a utilisé … » dans le chat. La roulette l'écoute.</small>
+      </label>
+
+      <label class="w-in w-when" data-when-robot="autre">
+        <span>Le nom du robot dans le chat</span>
+        <input name="robotAutre" type="text" placeholder="mon_bot" autocomplete="off">
+      </label>
+
+      <details class="w-det">
+        <summary>La roulette ne part pas ? Règle la phrase à la main</summary>
+        <p class="w-hint">
+          Regarde dans ton chat ce que le robot écrit quand quelqu'un utilise la
+          récompense, et recopie ici un morceau qui <strong>ne change jamais</strong>.
+          Laisse vide pour utiliser la phrase automatique indiquée en dessous.
+        </p>
+        <label class="w-in">
+          <span>Phrase à repérer dans le message</span>
+          <input name="phrase" type="text" placeholder="(automatique)" autocomplete="off">
+        </label>
+      </details>
+    </div>
+
+    <!-- commande -->
+    <div class="w-when" data-when="commande" hidden>
+      <label class="w-in">
+        <span>La commande à taper</span>
+        <input name="commande" type="text" placeholder="!roulette" autocomplete="off">
+      </label>
+      <label class="w-check">
+        <input name="mods" type="checkbox">
+        <span>Mes modérateurs peuvent la lancer aussi</span>
+      </label>
+      <p class="w-hint">Toi, le propriétaire de la chaîne, tu peux toujours la lancer.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 3 -->
+  <section class="w-step">
+    <h2 class="w-step__title"><span class="w-num">3</span> Ce que la roulette doit tirer</h2>
+    <div class="w-choices" id="modes" role="radiogroup" aria-label="Ce que la roulette tire"></div>
+    <p class="w-hint">
+      Tu veux les trois ? Refais l'assistant une fois par choix : tu obtiendras trois
+      adresses, à mettre dans trois sources OBS. Pense alors à donner une
+      <strong>récompense différente</strong> à chacune.
+    </p>
+  </section>
+
+  <!-- ============================================================ 4 -->
+  <section class="w-step">
+    <h2 class="w-step__title"><span class="w-num">4</span> Ton adresse pour OBS</h2>
+
+    <p class="w-warn" id="warn" role="alert" hidden></p>
+
+    <div class="w-out">
+      <input id="url-out" readonly spellcheck="false" aria-label="Adresse à coller dans OBS">
+      <div class="w-out__actions">
+        <button class="w-btn w-btn--main" type="button" id="copy">Copier l'adresse</button>
+        <button class="w-btn" type="button" id="try">Tester maintenant</button>
+      </div>
+    </div>
+
+    <p class="w-hint" id="phrase-echo"></p>
+
+    <ol class="w-obs">
+      <li>Dans OBS : <strong>+</strong> sous Sources, puis <strong>Navigateur</strong>.</li>
+      <li>Colle l'adresse dans le champ <strong>URL</strong>.
+        <span class="w-no">Ne coche pas « Fichier local » : il refuse ce genre d'adresse.</span></li>
+      <li>Mets <strong>Largeur 1920</strong> et <strong>Hauteur 1080</strong>.</li>
+      <li>Coche <strong>Rafraîchir le navigateur lorsque la scène devient active</strong>, puis OK.</li>
+    </ol>
+
+    <p class="w-hint">
+      <strong>Tester maintenant</strong> ouvre la roulette dans ton navigateur avec un bouton,
+      sans attendre et sans toucher à ton chat. Le fond est blanc ici ; dans OBS il est transparent.
+    </p>
+  </section>
+
+  <!-- ============================================================ 5 -->
+  <section class="w-step w-step--opt">
+    <h2 class="w-step__title"><span class="w-num">5</span> Faire parler la roulette dans le chat
+      <span class="w-tag">facultatif</span></h2>
+
+    <p class="w-hint">
+      Sans rien remplir ici, la roulette fonctionne : elle tire au sort et affiche le résultat
+      à l'écran. Elle n'écrit simplement pas de message dans le chat.
+    </p>
+
+    <details class="w-det">
+      <summary>Je veux qu'elle annonce le résultat dans le chat</summary>
+
+      <label class="w-in">
+        <span>Le compte qui écrira dans le chat</span>
+        <input name="bot" type="text" placeholder="mon_bot" autocomplete="off">
+        <small>Ta chaîne elle-même marche très bien. Sinon, crée un compte Twitch dédié.</small>
+      </label>
+
+      <label class="w-in">
+        <span>Son jeton de connexion</span>
+        <input name="jeton" type="password" placeholder="oauth:xxxxxxxxxxxx" autocomplete="off">
+        <small>
+          Connecte-toi avec <em>ce</em> compte sur
+          <a href="https://twitchapps.com/tmi/" target="_blank" rel="noopener">twitchapps.com/tmi</a>
+          et copie ce qu'il affiche.
+        </small>
+      </label>
+
+      <label class="w-check">
+        <input type="checkbox" id="reveal">
+        <span>Afficher le jeton <em>(évite-le pendant un direct)</em></span>
+      </label>
+
+      <div class="w-verify">
+        <button class="w-btn" type="button" id="verify">Vérifier la connexion</button>
+        <span class="w-status" id="status" role="status" aria-live="polite"></span>
+      </div>
+
+      <label class="w-in">
+        <span>Le message annoncé</span>
+        <input name="message" type="text" autocomplete="off">
+        <small id="message-help"></small>
+      </label>
+    </details>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="w-step w-step--opt">
+    <h2 class="w-step__title">Réglages fins <span class="w-tag">facultatif</span></h2>
+
+    <details class="w-det">
+      <summary>Changer les durées</summary>
+      <div class="w-row">
+        <label class="w-in">
+          <span>Attente entre deux tirages <em>(minutes)</em></span>
+          <input name="tempsmort" type="number" min="0" step="1" placeholder="10">
+        </label>
+        <label class="w-in">
+          <span>Durée de la rotation <em>(secondes)</em></span>
+          <input name="duree" type="number" min="1" step="0.5" placeholder="7">
+        </label>
+        <label class="w-in">
+          <span>Suspense entre deux rails <em>(s)</em></span>
+          <input name="suspense" type="number" min="0" step="0.1" placeholder="2.2">
+        </label>
+        <label class="w-in">
+          <span>Résultat affiché <em>(secondes)</em></span>
+          <input name="affichage" type="number" min="1" step="1" placeholder="45">
+        </label>
+      </div>
+    </details>
+
+    <details class="w-det">
+      <summary>Ajouter ou retirer une Warframe, une arme</summary>
+      <p class="w-hint">
+        Mets l'image dans <code>assets/warframes/</code> ou <code>assets/armes-warframe/</code>,
+        en WebP, fond transparent, environ 192 pixels de côté. Puis ajoute son nom dans
+        <code>data/warframes.js</code> ou <code>data/armes-warframe.js</code>.
+        <strong>Le nom du fichier image doit être exactement le nom écrit dans la liste.</strong>
+      </p>
+    </details>
+
+    <details class="w-det">
+      <summary>Autres overlays, plus anciens</summary>
+      <p class="w-hint">
+        <code>roulette-arme-mh/</code> (armes de Monster Hunter) et <code>fashion-frame/</code>
+        (file d'attente) n'ont pas encore été repris : ils se règlent en modifiant
+        <code>javascript/client.js</code> à la main, et ne marchent pas avec cet assistant.
+      </p>
+    </details>
+  </section>
+
+</main>
+
+<footer class="w-foot">
+  <p id="foot-note"></p>
+  <button class="w-btn w-btn--quiet" type="button" id="reset" hidden>Tout effacer</button>
+</footer>
+
+<script src="shared/config.defaults.js"></script>
+<script src="shared/config.js"></script>
+<script src="shared/settings.js"></script>
+<script src="games/warframe.js"></script>
+<script src="shared/vendor/tmi.min.js"></script>
+<script src="shared/hub.js"></script>
+</body>
+</html>

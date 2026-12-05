@@ -1,0 +1,57 @@
+/* ============================================================
+   KIKZILL ROULETTE — DESIGN TOKENS
+   Identite visuelle Tenno / Orokin.
+   Change une valeur ici, tous les overlays suivent.
+   ============================================================ */
+:root {
+  /* --- Couleurs : fonds --- */
+  --k-void:        #08070a;                   /* noir profond legerement chaud */
+  --k-panel:       rgba(13, 11, 15, 0.90);    /* corps des panneaux */
+  --k-panel-deep:  rgba(5, 4, 7, 0.72);       /* creux : rails, cadres internes */
+  --k-panel-edge:  rgba(200, 164, 74, 0.22);  /* liseres discrets */
+
+  /* --- Couleurs : or Orokin --- */
+  --k-gold:        #c8a44a;
+  --k-gold-bright: #f2dca6;
+  --k-gold-deep:   #8a6c28;
+  --k-gold-glow:   rgba(200, 164, 74, 0.45);
+  --k-gold-faint:  rgba(200, 164, 74, 0.10);
+
+  /* --- Couleurs : energie du Void (reperes, scan) --- */
+  --k-energy:      #5fe0f0;
+  --k-energy-glow: rgba(95, 224, 240, 0.55);
+
+  /* --- Couleurs : texte (contrastes verifies sur --k-void) --- */
+  --k-text:        #f5ecd8;   /* 15.8:1  */
+  --k-text-dim:    #b9ad94;   /*  7.6:1  */
+  --k-text-gold:   #d8b662;   /*  8.9:1  */
+
+  /* --- Geometrie Orokin : biseaux angulaires --- */
+  --k-bevel:       22px;      /* coupe des grands panneaux */
+  --k-bevel-sm:    10px;      /* coupe des wagons et cartes */
+  --k-radius-soft:  4px;
+
+  /* --- Typographie : tailles pensees pour un stream compresse --- */
+  --k-font: 'Outfit', 'Segoe UI', system-ui, sans-serif;
+  --k-fs-title:  28px;
+  --k-fs-label:  15px;
+  --k-fs-name:   32px;
+  --k-fs-wagon:  13px;
+  --k-tracking:  0.22em;      /* lettrage large = signature Orokin */
+
+  /* --- Ombres et lueurs --- */
+  --k-shadow-panel: 0 24px 60px rgba(0, 0, 0, 0.75);
+  --k-shadow-text:  0 2px 6px rgba(0, 0, 0, 0.95);
+  --k-inset-deep:   inset 0 0 40px rgba(0, 0, 0, 0.85);
+
+  /* --- Rythme des animations --- */
+  --k-t-fast:   180ms;
+  --k-t-base:   400ms;
+  --k-t-slow:   650ms;
+  --k-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* --- Dimensions de la roulette (lues aussi par le JS) --- */
+  --k-wagon-size: 112px;
+  --k-wagon-gap:  14px;
+  --k-rail-height: 152px;
+}

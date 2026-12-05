@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Roulette Warframe — Kikzill Roulette</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../../shared/css/tokens.css">
+  <link rel="stylesheet" href="../../shared/css/overlay.css">
+</head>
+<body>
+
+  <!-- ============================================================
+       Une seule page pour les trois modes. Le mode se choisit dans
+       l'adresse de la source OBS :
+
+         index.html?mode=warframe   une Warframe
+         index.html?mode=arme       une arme
+         index.html?mode=duo        les deux          (par defaut)
+
+       Ajoute ?test=1 pour avoir un bouton et aucun temps mort.
+       ============================================================ -->
+
+  <!-- Reglages : usine, puis les tiens, puis la fusion des deux. -->
+  <script src="../../shared/config.defaults.js"></script>
+  <script src="../../shared/config.js"></script>
+  <script src="../../shared/settings.js"></script>
+
+  <script src="../../shared/vendor/tmi.min.js"></script>
+
+  <!-- Listes tirables -->
+  <script src="../../data/warframes.js"></script>
+  <script src="../../data/armes-warframe.js"></script>
+
+  <!-- Description du jeu : sources et modes -->
+  <script src="../../games/warframe.js"></script>
+
+  <!-- Mecanique commune -->
+  <script src="../../shared/roulette.js"></script>
+  <script src="../../shared/twitch.js"></script>
+  <script src="../../shared/version.js"></script>
+  <script src="../../shared/overlay.js"></script>
+  <script src="../../shared/mount.js"></script>
+
+  <script>
+    /* Garde en main de quoi inspecter l'overlay depuis la console. */
+    window.KikzillOverlay = Kikzill.mount("warframe", { root: "../../" });
+  </script>
+</body>
+</html>

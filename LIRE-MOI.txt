@@ -1,0 +1,41 @@
+===============================================================
+  KIKZILL ROULETTE  -  a lire en premier
+===============================================================
+
+Ce dossier contient des roulettes de tirage au sort pour OBS.
+
+  1. Double-clique sur le fichier   index.html
+  2. Reponds aux questions (ca prend deux minutes)
+  3. Copie l'adresse que la page te donne
+  4. Dans OBS : + > Navigateur, colle l'adresse dans le champ URL,
+     mets 1920 x 1080, et valide
+
+     /!\  Ne coche PAS "Fichier local" dans OBS : il refuse ce
+          genre d'adresse. C'est le champ URL qu'il faut utiliser.
+
+Tu n'as aucun fichier a modifier et rien a installer.
+Tous tes reglages sont dans l'adresse que la page fabrique.
+
+---------------------------------------------------------------
+  Ca ne marche pas ?
+---------------------------------------------------------------
+
+La roulette ne part pas quand on utilise la recompense :
+  retourne sur index.html, etape 2. Regarde dans ton chat ce que
+  le robot ecrit exactement, et recopie-le dans
+  "Regle la phrase a la main".
+
+L'ecran reste vide dans OBS :
+  clic droit sur la source > Proprietes, et verifie que l'adresse
+  est bien dans le champ URL, pas dans "Fichier local".
+
+Une case reste blanche a la place d'une image :
+  l'image manque dans le dossier assets/. Le reste continue
+  de fonctionner normalement.
+
+---------------------------------------------------------------
+  Pour aller plus loin
+---------------------------------------------------------------
+
+README.md explique tout le reste : ajouter une Warframe ou une
+arme, ajouter un jeu, les reglages avances.
