@@ -309,3 +309,10 @@ code {
   border-left-color: var(--k-gold);
   color: var(--k-text);
 }
+
+.w-logo {
+  width: 150px;
+  height: auto;
+  margin: 0 auto 4px;
+  filter: drop-shadow(0 6px 26px rgba(0, 0, 0, 0.6));
+}

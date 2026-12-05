@@ -1,262 +1,236 @@
-# Roulette de <img src=".asset_kikzill/logo.png" alt="" width="35" height="35" />
+<p align="center">
+  <img src="docs/logo.png" alt="" width="200">
+</p>
 
-![Overlay](https://img.shields.io/badge/%20-OVERLAY-302525?logo=twitch) ![HTML](https://img.shields.io/badge/-HTML-181717?logo=html5) ![CSS](https://img.shields.io/badge/-CSS-181717?logo=css) ![JavaScript](https://img.shields.io/badge/-JAVASCRIPT-181717?logo=javascript)
+<h1 align="center">Kikzill Roulette</h1>
 
-Roulettes de tirage au sort pour OBS. Une phrase dans le chat, un train d'images
-qui defile, un resultat affiche a l'ecran.
+<p align="center">
+  <strong>Des roulettes de tirage au sort pour OBS, en place en deux minutes.</strong><br>
+  Un lien a ouvrir, quelques reponses, une adresse a coller dans OBS.<br>
+  Rien a telecharger, rien a installer, aucun fichier a modifier.
+</p>
 
-Aucune installation, aucune compilation, aucun serveur : ce sont des fichiers
-HTML que tu ouvres directement. Chaque streamer garde ses propres reglages dans
-un seul fichier, qui n'est pas partage.
+<p align="center">
+  <img src="https://img.shields.io/badge/version-3.0.1-c8a44a" alt="Version 3.0.1">
+  <img src="https://img.shields.io/badge/installation-aucune-2ea043" alt="Aucune installation">
+  <img src="https://img.shields.io/badge/OBS-28%2B-302E31?logo=obsstudio&logoColor=white" alt="OBS Studio 28 ou plus">
+  <img src="https://img.shields.io/badge/Twitch-chat-9146FF?logo=twitch&logoColor=white" alt="Twitch">
+  <br>
+  <img src="https://img.shields.io/badge/Warframe-65%20warframes%20%C2%B7%20288%20armes-1b6ca8" alt="65 Warframes et 288 armes">
+  <img src="https://img.shields.io/badge/-HTML-E34F26?logo=html5&logoColor=white" alt="HTML">
+  <img src="https://img.shields.io/badge/-CSS-1572B6?logo=css&logoColor=white" alt="CSS">
+  <img src="https://img.shields.io/badge/-JavaScript-F7DF1E?logo=javascript&logoColor=black" alt="JavaScript">
+  <img src="https://img.shields.io/badge/d%C3%A9pendances-0-555" alt="Aucune dependance">
+</p>
 
-**Version 3.0.0**
+<p align="center">
+  <a href="https://d3ita.github.io/kikzill-roulette/"><strong>Mettre en place ma roulette</strong></a> ·
+  <a href="#les-trois-modes">Les trois modes</a> ·
+  <a href="#lancer-la-roulette">Declencher</a> ·
+  <a href="#mode-test">Mode test</a> ·
+  <a href="#ajouter-une-warframe-ou-une-arme">Ajouter une entree</a> ·
+  <a href="#ajouter-un-jeu">Ajouter un jeu</a> ·
+  <a href="#les-reglages-dans-ladresse">Reglages</a> ·
+  <a href="#questions-frequentes">FAQ</a>
+</p>
+
+<p align="center">
+  <img src="docs/apercu.png" alt="La roulette en cours : un rail de Warframes et un rail d'armes, chacun arrete sur son gagnant encadre d'or">
+</p>
+
+<p align="center"><em>Le fond est transparent dans OBS : seul le panneau se voit, par-dessus ton jeu.</em></p>
 
 ---
 
-## Demarrage
+## En deux minutes
 
-**Double-clique `index.html`.** L'assistant pose quelques questions et te donne
-une adresse a coller dans OBS. Il n'y a aucun fichier a modifier.
+<table>
+<tr>
+<td width="33%" valign="top">
 
-1. ton nom de chaine
-2. comment tu lances la roulette : une recompense de points de chaine, ou une
-   commande que tu tapes dans le chat
-3. ce que la roulette doit tirer
-4. tu copies l'adresse, et dans OBS : **+** &rarr; **Navigateur**, l'adresse dans
-   le champ **URL**, **1920 x 1080**
+**1. Ouvre le lien**
 
-> **Ne coche pas « Fichier local »** dans OBS : ce champ refuse les adresses avec
-> des reglages. C'est le champ **URL** qu'il faut utiliser.
+[**d3ita.github.io/kikzill-roulette**](https://d3ita.github.io/kikzill-roulette/)
 
-Tes reponses restent dans ton navigateur : reviens sur `index.html` quand tu veux,
-elles y seront encore. Le bouton **Tester maintenant** ouvre la roulette avec un
-bouton de declenchement, sans toucher a ton chat.
+L'assistant pose quelques questions : ta chaine, comment tu veux lancer la roulette, ce qu'elle doit tirer.
 
-Un recapitulatif tient dans `LIRE-MOI.txt`, a la racine du dossier.
+</td>
+<td width="33%" valign="top">
 
-### Ou sont les reglages
+**2. Copie l'adresse**
 
-Tous les reglages voyagent **dans l'adresse** que l'assistant fabrique. C'est ce
-qui rend une copie du dossier utilisable telle quelle par n'importe qui : rien
-a editer, rien qui traine dans les fichiers, et une mise a jour du projet ne
-touche a rien.
+Il fabrique une adresse qui contient tous tes reglages. Un bouton **Tester maintenant** te montre le resultat avant d'aller plus loin.
 
-```
-overlays/warframe/index.html?mode=duo&chaine=ma_chaine&phrase=redeemed%20Roulette&qui=own3d
-```
+</td>
+<td width="33%" valign="top">
 
-| Dans l'adresse | Ce que c'est |
-|---|---|
-| `mode` | ce qui est tire au sort : `warframe`, `arme` ou `duo` |
-| `chaine` | la chaine a ecouter |
-| `phrase` | la phrase a reperer dans le chat |
-| `qui` | comptes autorises en plus du proprietaire, separes par des virgules |
-| `mods` | `1` pour autoriser tous les moderateurs |
-| `bot` / `jeton` | le compte qui ecrit dans le chat, et son jeton OAuth |
-| `message` | le message annonce ; `{warframe}` et `{arme}` sont remplaces |
-| `tempsmort` | attente entre deux tirages, en minutes |
-| `duree` / `suspense` / `affichage` | rotation, attente entre rails, affichage du resultat, en secondes |
-| `test` | `1` pour le bouton de test, sans connexion au chat |
+**3. Colle dans OBS**
 
-Le proprietaire de la chaine peut toujours declencher. Sans `bot` ni `jeton`, la
-connexion est anonyme : la roulette lit le chat et se declenche, elle n'ecrit
-simplement rien.
+**+** → **Navigateur**, l'adresse dans le champ **URL**, **1920 x 1080**.
 
-### Pour celui qui tient le depot
+C'est fini. Tu n'y retoucheras plus jamais.
 
-`shared/config.js` existe toujours, pour fixer des valeurs par defaut sans les
-mettre dans l'adresse. Il est **ignore par git** et prend le pas sur les valeurs
-d'usine de `shared/config.defaults.js`, mais l'adresse prend le pas sur lui.
-Modele : `shared/config.exemple.js`.
+</td>
+</tr>
+</table>
 
-## Les modes
+> **Ne coche pas « Fichier local »** dans OBS. Ce champ ne sait pas lire une adresse avec des reglages : c'est le champ **URL** qu'il faut remplir.
 
-Un overlay = un jeu + un mode. Le mode se choisit dans l'adresse :
+## Pourquoi comme ca
 
-| Mode | Adresse | Ce qu'il tire |
+La plupart des overlays de ce genre demandent de telecharger un dossier, de le ranger quelque part, puis d'ouvrir un fichier de code pour y ecrire sa chaine et son jeton. Une erreur de virgule, et l'ecran reste noir sans rien expliquer.
+
+Ici, **tes reglages voyagent dans l'adresse de ta source OBS**. Il n'y a aucun fichier a editer, donc rien a casser. Et comme la page est hebergee, une correction arrive chez tout le monde sans que personne ait a retelecharger quoi que ce soit.
+
+| | Kikzill Roulette | Un overlay classique |
 |---|---|---|
-| Warframe seule | `overlays/warframe/index.html?mode=warframe` | une Warframe |
-| Arme seule | `overlays/warframe/index.html?mode=arme` | une arme |
-| Warframe + arme | `overlays/warframe/index.html?mode=duo` | les deux, l'une apres l'autre |
+| Installation | un lien | telecharger, dezipper, ranger |
+| Reglages | des questions en francais | editer un fichier `.js` |
+| Jeton Twitch | facultatif | souvent obligatoire |
+| Mise a jour | automatique | retelecharger |
+| Si le jeton expire | la roulette continue, sans parler | la roulette s'arrete |
 
-Les trois peuvent tourner **en meme temps** dans OBS, chacune dans sa source,
-a condition que chaque mode ait sa **propre phrase declencheuse** — sinon un
-message du chat lancerait les trois d'un coup. Refais l'assistant une fois par
-mode pour obtenir les trois adresses.
+## Les trois modes
 
-Sans `?mode=`, c'est `duo` qui part (`defaultMode` dans `games/warframe.js`).
+Un overlay, trois facons de tirer. L'assistant te donne l'adresse correspondante.
 
----
-
-## Reglages par fichier
-
-> Tu n'as pas besoin de cette section : l'assistant (`index.html`) couvre tous ces
-> reglages. Elle sert a fixer des valeurs par defaut pour plusieurs overlays d'un
-> coup, sans les repeter dans chaque adresse.
-
-Les trois couches, de la plus faible a la plus forte :
-
-1. `shared/config.defaults.js` — valeurs d'usine, suivi par git, jamais modifie
-2. `shared/config.js` — tes valeurs, **ignore par git** (modele : `shared/config.exemple.js`)
-3. l'adresse de la source OBS — gagne sur tout le reste
-
-Ce que tu n'ecris pas garde la valeur de la couche du dessous.
-
-### Chaine Twitch
-
-| Reglage | Role |
-|---|---|
-| `twitch.channel` | la chaine a ecouter. **Le seul champ obligatoire.** |
-| `twitch.username` | le compte qui ecrit dans le chat |
-| `twitch.password` | son jeton OAuth, obtenu sur [twitchapps.com/tmi](https://twitchapps.com/tmi/) |
-| `twitch.announce` | `false` = la roulette tourne sans ecrire dans le chat |
-| `twitch.debug` | `true` = journaux tmi.js detailles dans la console |
-
-Si tu laisses `username` et `password` vides, la connexion est **anonyme** :
-la roulette lit le chat et se declenche normalement, elle n'ecrit simplement
-aucun message. C'est suffisant pour commencer.
-
-Et si un jeton finit par ne plus etre accepte (mot de passe Twitch change,
-autorisation retiree), la roulette **ne s'arrete pas** : elle repasse toute seule
-en lecture seule. Elle continue a tirer au sort et a afficher le resultat, elle
-perd seulement la parole dans le chat, et le dit dans la console.
-
-### Qui peut lancer un tirage
-
-| Reglage | Role |
-|---|---|
-| `operators` | logins Twitch autorises, en minuscules. Le nom affiche est aussi accepte. |
-| `allowBroadcaster` | `true` (defaut) = le proprietaire de la chaine peut toujours |
-| `allowMods` | `true` = tous les moderateurs peuvent |
-
-Si la roulette est branchee a une recompense de points de chaine, c'est le **bot**
-qui ecrit le message dans le chat : c'est son login qu'il faut mettre dans
-`operators` (`own3d`, `streamelements`, `nightbot`…).
-
-### Phrases et annonces
-
-Une cle `"<jeu>:<mode>"` par overlay. La phrase n'a pas besoin d'etre le message
-entier : il suffit qu'elle y soit **contenue**.
-
-```js
-triggers: {
-  "warframe:warframe": "redeemed Roulette Warframe",
-  "warframe:arme":     "redeemed Roulette Arme",
-  "warframe:duo":      "redeemed Roulette Equipement"
-},
-
-announces: {
-  "warframe:duo": "Configuration : {warframe} avec l'arme {arme} !"
-}
-```
-
-Dans `announces`, `{cle}` est remplace par le resultat du rail correspondant :
-`{warframe}`, `{arme}`.
-
-### Rythme
-
-| Reglage | Defaut | Role |
+| Mode | Ce qu'il tire | Adresse |
 |---|---|---|
-| `timing.cooldownMs` | 10 min | temps mort apres un tirage |
-| `timing.spinMs` | 7 s | duree de rotation d'un rail |
-| `timing.betweenRailsMs` | 2,2 s | suspense entre deux rails |
-| `timing.resultVisibleMs` | 45 s | affichage du resultat avant disparition |
+| **Warframe seule** | une Warframe parmi 65 | `…/overlays/warframe/index.html?mode=warframe` |
+| **Arme seule** | une arme parmi 288 | `…?mode=arme` |
+| **Warframe + arme** | les deux, l'une apres l'autre | `…?mode=duo` |
 
----
+Les trois peuvent tourner **en meme temps** dans OBS, chacune dans sa source — a condition de donner une **phrase declencheuse differente** a chacune. L'assistant te previent si deux phrases risquent de se confondre.
+
+## Lancer la roulette
+
+Deux facons, au choix dans l'assistant.
+
+**Avec une recompense de points de chaine.** Un viewer depense ses points, le robot de ta chaine l'annonce dans le chat, la roulette part. Tu donnes le nom exact de ta recompense et tu choisis le robot qui l'annonce (Own3D, StreamElements, Nightbot, Streamlabs, Moobot, ou un autre).
+
+**Avec une commande dans le chat.** Tu ecris `!roulette` et c'est parti. Tu peux autoriser tes moderateurs. Le proprietaire de la chaine peut toujours la lancer.
+
+> Si la roulette ne part pas, c'est presque toujours que le robot n'ecrit pas la phrase attendue. Regarde ce qu'il ecrit vraiment dans ton chat et recopie-le dans l'assistant, bloc **« Regle la phrase a la main »**.
+
+## Le jeton Twitch est facultatif
+
+Sans rien renseigner, la roulette **lit** le chat, se declenche et affiche le resultat a l'ecran. Elle n'ecrit simplement pas de message. Pour la plupart des chaines, c'est suffisant, et il n'y a donc aucun jeton a gerer.
+
+Si tu veux qu'elle annonce le resultat dans le chat, donne-lui un compte et son jeton. Un bouton **Verifier la connexion** te dit tout de suite si ca marche.
+
+Et si ce jeton cesse un jour d'etre accepte — mot de passe Twitch change, autorisation retiree — **la roulette ne s'arrete pas** : elle repasse toute seule en lecture seule. Elle continue a tirer au sort et a afficher le resultat, elle perd seulement la parole.
 
 ## Mode test
 
-Ajoute `?test=1` a l'adresse d'un overlay :
+Ajoute `&test=1` a l'adresse d'un overlay :
 
 ```
-overlays/warframe/index.html?mode=duo&test=1
+…/overlays/warframe/index.html?mode=duo&chaine=ma_chaine&test=1
 ```
 
-Tu obtiens un bouton **Tester l'animation**, aucun temps mort, et **aucune
-connexion au chat** — rien ne part sur ta chaine. Ajoute `&chat=1` pour forcer
-la connexion et verifier toute la chaine de bout en bout.
+Tu obtiens un bouton **Tester l'animation**, aucun temps mort entre deux essais, et **aucune connexion au chat** : rien ne part sur ta chaine. Ajoute `&chat=1` pour forcer la connexion et verifier toute la chaine.
 
-Le fond est blanc dans un navigateur : c'est normal, l'overlay est transparent
-pour OBS.
+Dans un navigateur le fond est blanc : c'est normal, l'overlay est transparent pour OBS.
 
----
+## Ajouter une Warframe ou une arme
 
-## Ajouter une entree
+1. Depose l'image dans `assets/warframes/` ou `assets/armes-warframe/` — **WebP**, fond transparent, environ 192 px de cote.
+2. Ajoute son nom dans `data/warframes.js` ou `data/armes-warframe.js`.
 
-1. Depose l'image dans `assets/<liste>/`, en **WebP**, fond transparent,
-   environ 192 px de cote.
-2. Ajoute son nom dans le fichier correspondant de `data/`.
-
-Le nom du fichier doit etre **exactement** le nom de l'entree : `Excalibur` →
-`assets/warframes/Excalibur.webp`. Une image manquante n'arrete pas la roulette :
-la case reste vide et la console le signale.
-
----
+Le nom du fichier doit etre **exactement** le nom de l'entree : `Excalibur` → `assets/warframes/Excalibur.webp`. Une image manquante n'arrete pas la roulette : la case reste vide et la console le signale.
 
 ## Ajouter un jeu
 
 Quatre choses, sans toucher a la mecanique :
 
-1. `assets/<jeu>/` — les images
-2. `data/<jeu>.js` — les noms, dans `window.Kikzill.data.<liste>`
-3. `games/<jeu>.js` — les sources et les modes (copie `games/warframe.js`)
-4. `overlays/<jeu>/index.html` — copie celui de Warframe, change la derniere
-   ligne en `Kikzill.mount("<jeu>", { root: "../../" })`
+| | |
+|---|---|
+| `assets/<jeu>/` | les images |
+| `data/<jeu>.js` | les noms, dans `window.Kikzill.data.<liste>` |
+| `games/<jeu>.js` | les sources et les modes (copie `games/warframe.js`) |
+| `overlays/<jeu>/index.html` | copie celui de Warframe, change la derniere ligne en `Kikzill.mount("<jeu>", { root: "../../" })` |
 
-La page d'accueil et les modes se mettent a jour toute seuls.
+L'assistant et les modes se mettent a jour tout seuls.
 
----
+## Les reglages dans l'adresse
 
-## Structure du depot
+L'assistant les ecrit pour toi, mais rien n'empeche de les ajuster a la main.
+
+| Reglage | Ce que c'est |
+|---|---|
+| `mode` | `warframe`, `arme` ou `duo` |
+| `chaine` | la chaine a ecouter |
+| `phrase` | la phrase a reperer dans le chat |
+| `qui` | comptes autorises en plus du proprietaire, separes par des virgules |
+| `mods` | `1` pour autoriser tous les moderateurs |
+| `bot` et `jeton` | le compte qui ecrit dans le chat, et son jeton OAuth |
+| `message` | le message annonce ; `{warframe}` et `{arme}` sont remplaces par le resultat |
+| `tempsmort` | attente entre deux tirages, en minutes |
+| `duree` | duree de la rotation, en secondes |
+| `suspense` | attente entre deux rails, en secondes |
+| `affichage` | duree d'affichage du resultat, en secondes |
+| `test` | `1` pour le bouton de test, sans connexion au chat |
+
+Pour fixer des valeurs par defaut communes a plusieurs overlays, copie `shared/config.exemple.js` en `shared/config.js`. Ce fichier n'est pas suivi par git, et l'adresse l'emporte sur lui.
+
+## Comment c'est construit
+
+Du HTML, du CSS et du JavaScript, sans compilation ni dependance. Un seul fichier exterieur : [tmi.js](https://tmijs.com/), pour parler a Twitch.
 
 ```
-LIRE-MOI.txt               le minimum, en clair, pour un nouveau streamer
 index.html                 l'assistant : questions -> adresse a coller dans OBS
 shared/
-  config.defaults.js       reglages d'usine — ne pas modifier
-  config.exemple.js        modele a copier en config.js
-  config.js                TES reglages (ignore par git)
-  settings.js              fusionne usine + fichier + adresse de la page
+  config.defaults.js       reglages d'usine
+  config.exemple.js        modele du fichier de reglages personnel
+  settings.js              fusionne usine < fichier < adresse de la page
   roulette.js              un rail de defilement
-  overlay.js               construction du panneau et deroulement d'un tirage
+  overlay.js               le panneau et le deroulement d'un tirage
   mount.js                 jeu + mode -> overlay
   twitch.js                lien avec le chat
-  version.js               verification de version
   hub.js                   l'assistant
   css/                     tokens.css (couleurs, tailles), overlay.css, hub.css
-  vendor/tmi.min.js        client Twitch
-games/
-  warframe.js              sources et modes du jeu Warframe
-data/
-  warframes.js             65 noms
-  armes-warframe.js        288 noms
-assets/
-  warframes/               65 images WebP
-  armes-warframe/          288 images WebP
-overlays/
-  warframe/index.html      l'overlay, pour les trois modes
+games/warframe.js          les sources et les modes du jeu
+data/                      les noms tirables
+assets/                    les images, en WebP
+overlays/warframe/         l'overlay, pour les trois modes
+outils/version.py          estampille une version avant publication
 ```
 
-### Deux overlays pas encore repris
+Quelques choix, pour que ca tienne sur une source OBS :
 
-Une roulette d'armes Monster Hunter et une file d'attente Fashion Frame existent
-sur l'ancienne mecanique, chacune avec sa propre copie de tmi.js et ses reglages
-ecrits dans le code. Elles ne font pas partie de ce depot : elles seront ajoutees
-une fois portees sur `shared/`, pour etre reglables depuis l'assistant comme le
-reste.
+- **Le gagnant est tire avant l'animation**, puis le train est anime pour atterrir dessus. Le tirage est uniforme sur toute la liste, et rien n'est mesure dans le DOM pendant le defilement.
+- **Le train n'affiche qu'un echantillon** de la liste : 488 wagons au lieu de 864 pour les 288 armes, pour un defilement identique a l'oeil.
+- **Images en WebP** : 70 Mo d'images d'origine ramenes a 3,3 Mo.
+- **Le verrou est toujours relache**, meme si un tirage echoue : pas d'overlay fige jusqu'au rechargement.
+- **Mouvement reduit respecte** : avec le reglage systeme correspondant, le resultat s'affiche sans animation.
+
+## Questions frequentes
+
+**Est-ce que plusieurs streamers peuvent utiliser le meme lien ?**
+Oui. Le site ne fait que distribuer des fichiers : chaque roulette tourne dans l'OBS de son streamer, avec ses reglages a lui, et se connecte directement a sa chaine. Rien n'est partage, rien ne transite par un serveur.
+
+**Faut-il remettre ses reglages a chaque stream ?**
+Non. OBS garde l'adresse avec ta scene. Tu la colles une fois, et tu n'y touches plus.
+
+**Ou va mon jeton ?**
+Dans l'adresse de ta source OBS, sur ton PC. La page parle directement a Twitch depuis ton navigateur : il n'est envoye nulle part ailleurs. Evite seulement d'ouvrir les proprietes de la source pendant un direct.
+
+**Et sans internet ?**
+Un overlay heberge a besoin de la connexion. Telecharge le depot en ZIP et ouvre `index.html` : le meme code fonctionne en local, et l'assistant fabrique alors une adresse `file:///`.
+
+**Une image reste blanche.**
+Elle manque dans `assets/`, ou son nom ne correspond pas exactement a la liste. Le reste de la roulette continue de fonctionner.
+
+## Publier une mise a jour
+
+Pour celui qui maintient le depot : estampille une version avant de pousser, sinon les navigateurs peuvent servir l'ancienne depuis leur cache.
+
+```bash
+python outils/version.py 3.0.2
+```
 
 ---
 
-## Mise a jour
-
-- Ouvre **GitHub Desktop**
-- Appuie sur **FETCH ORIGIN**
-
-<img src=".asset_kikzill/image.png" alt="" width="400"/>
-
-- Puis sur **Pull origin**
-
-<img src=".asset_kikzill/image2.png" alt="" width="400"/>
-
-Rien a refaire apres une mise a jour : tes reglages sont dans l'adresse de ta
-source OBS, et `shared/config.js` n'est pas suivi par git.
+<p align="center">
+  <sub>Projet non affilie a Digital Extremes, Twitch ou OBS Project. Les noms et images de Warframe appartiennent a Digital Extremes.</sub>
+</p>
