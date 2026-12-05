@@ -4,6 +4,11 @@
    ============================================================ */
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
+/* Un element masque doit l'etre, meme quand une classe lui donne un
+   display : la regle du navigateur pour [hidden] perd sinon contre
+   .w-in { display: flex }, et le champ reste a l'ecran. */
+[hidden] { display: none !important; }
+
 body {
   min-height: 100vh;
   font-family: var(--k-font);

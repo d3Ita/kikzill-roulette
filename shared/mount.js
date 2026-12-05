@@ -35,6 +35,8 @@
 
   /* Panneau de secours : explique ce qui bloque, en clair. */
   function showProblems(messages) {
+    messages.forEach(message => console.error("[kikzill] " + message));
+
     const box = document.createElement("section");
     box.className = "k-setup";
     box.setAttribute("role", "alert");

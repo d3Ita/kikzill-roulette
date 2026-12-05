@@ -134,5 +134,7 @@
   K.config = config;
   K.configProblems = problems;
 
-  problems.forEach(message => console.error("[kikzill] " + message));
+  /* On ne crie rien ici : sur la page d'installation, « pas de chaine »
+     est l'etat normal avant d'avoir repondu. C'est l'overlay qui signale
+     le probleme, a l'ecran et dans la console. */
 })(window);
