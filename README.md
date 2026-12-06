@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-3.2.0-35c8f0" alt="Version 3.2.0">
+  <img src="https://img.shields.io/badge/version-3.2.1-35c8f0" alt="Version 3.2.1">
   <img src="https://img.shields.io/badge/installation-aucune-2ea043" alt="Aucune installation">
   <img src="https://img.shields.io/badge/OBS-28%2B-302E31?logo=obsstudio&logoColor=white" alt="OBS Studio 28 ou plus">
   <img src="https://img.shields.io/badge/Twitch-chat-9146FF?logo=twitch&logoColor=white" alt="Twitch">
@@ -119,6 +119,8 @@ Sans rien renseigner, la roulette **lit** le chat, se declenche et affiche le re
 Si tu veux qu'elle annonce le resultat dans le chat, donne-lui un compte et son jeton. Un bouton **Verifier la connexion** te dit tout de suite si ca marche.
 
 Et si ce jeton cesse un jour d'etre accepte — mot de passe Twitch change, autorisation retiree — **la roulette ne s'arrete pas** : elle repasse toute seule en lecture seule. Elle continue a tirer au sort et a afficher le resultat, elle perd seulement la parole.
+
+Et elle te le dit : un bandeau discret apparait quelques secondes dans un coin de l'overlay pour expliquer pourquoi le chat est devenu muet. Il ne montre jamais le jeton, et il s'efface tout seul.
 
 ## Mode test
 

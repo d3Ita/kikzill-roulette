@@ -43,7 +43,7 @@
 
     const title = document.createElement("h1");
     title.className = "k-setup__title";
-    title.textContent = "Configuration a terminer";
+    title.textContent = "Configuration à terminer";
     box.appendChild(title);
 
     const list = document.createElement("ul");
@@ -57,7 +57,7 @@
 
     const help = document.createElement("p");
     help.className = "k-setup__help";
-    help.textContent = "Ouvre index.html a la racine du projet : tout y est explique.";
+    help.textContent = "Ouvre index.html à la racine du projet : tout y est expliqué.";
     box.appendChild(help);
 
     document.body.appendChild(box);

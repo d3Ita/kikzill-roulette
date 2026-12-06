@@ -244,6 +244,36 @@
        --------------------------------------------------------- */
     K.twitch.onTrigger(spec.trigger, run);
 
+    /* ---------------------------------------------------------
+       Perte de la parole dans le chat
+       ---------------------------------------------------------
+       Ce bandeau s'affiche DANS OBS, donc potentiellement a l'antenne.
+       Il reste court, discret, et ne nomme ni le compte ni le jeton :
+       le streamer doit comprendre, les spectateurs n'ont rien a y lire
+       d'embarrassant. --------------------------------------------- */
+    K.twitch.onDowngrade(function () {
+      const avis = el("aside", "k-notice");
+      avis.setAttribute("role", "status");
+
+      avis.appendChild(el("strong", "k-notice__title",
+        "Annonces dans le chat désactivées"));
+      avis.appendChild(el("span", "k-notice__text",
+        "Le jeton du bot a été refusé par Twitch. La roulette continue de " +
+        "tirer et d'afficher normalement. Pour retrouver les annonces, " +
+        "refais le jeton sur twitchapps.com/tmi."));
+
+      document.body.appendChild(avis);
+
+      /* Laisse le temps de le lire, puis s'efface : un bandeau colle a
+         l'ecran pour le reste du direct serait pire que le probleme. */
+      global.setTimeout(function () {
+        avis.classList.add("is-leaving");
+        global.setTimeout(function () {
+          if (avis.parentNode) avis.parentNode.removeChild(avis);
+        }, 600);
+      }, 20000);
+    });
+
     /* En mode test on ne se connecte pas au chat : on regle l'animation
        sans risquer d'ecrire sur la chaine. ?test=1&chat=1 force la
        connexion pour verifier toute la chaine. */

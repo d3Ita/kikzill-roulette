@@ -57,6 +57,9 @@
     return new global.tmi.Client(options);
   }
 
+  /* Appeles quand la roulette retombe en lecture seule. */
+  const downgrades = [];
+
   /* Branche le routage des messages sur un client. */
   function listen(target) {
     target.on("message", (channel, tags, message, self) => {
@@ -84,6 +87,12 @@
     cfg.twitch.announce = false;
     cfg.anonymous = true;
 
+    /* Un console.warn ne sert a rien a un streamer : il n'ouvre jamais la
+       console. On previent l'overlay, qui l'affichera a l'ecran. */
+    downgrades.forEach(function (handler) {
+      try { handler(reason); } catch (err) { console.error("[kikzill]", err); }
+    });
+
     try {
       client = buildClient(false);
     } catch (err) {
@@ -105,6 +114,13 @@
   }
 
   const twitch = {
+
+    /* Previenu quand la roulette perd la parole dans le chat : jeton
+       refuse, autorisation retiree, mot de passe change. L'overlay s'en
+       sert pour le dire a l'ecran plutot que dans la console. */
+    onDowngrade(handler) {
+      if (typeof handler === "function") downgrades.push(handler);
+    },
 
     /* Abonne un gestionnaire a une phrase presente dans le chat. */
     onTrigger(phrase, handler) {
