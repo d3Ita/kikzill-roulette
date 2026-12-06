@@ -243,8 +243,13 @@
       lancement: !!phraseFor() && (how0 === "commande" || robotOk),
       mode:      true
     };
+    /* Cumulatif : une etape ne s'allume que si les precedentes le sont.
+       Sinon la 3, toujours valide, s'allumerait avant les deux autres et
+       on lirait « il manque le debut » au lieu de « voila ou j'en suis ». */
+    let avantOk = true;
     Array.prototype.forEach.call(etapes, function (node) {
-      node.classList.toggle("is-done", !!faites[node.getAttribute("data-step")]);
+      avantOk = avantOk && !!faites[node.getAttribute("data-step")];
+      node.classList.toggle("is-done", avantOk);
     });
 
     const list = troubles();
