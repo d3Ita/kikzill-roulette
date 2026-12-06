@@ -119,6 +119,23 @@
     seconds("affichage", "resultVisibleMs",  1000);
     if (Object.keys(timing).length) out.timing = timing;
 
+    /* Place prise a l'ecran. L'echelle regle la hauteur du bandeau et
+       reste bornee : au-dela de 1 les rails deborderaient de la barre,
+       en dessous de 0.4 les noms ne sont plus lisibles a l'antenne.
+       Une valeur hors bornes est ramenee dans les bornes plutot
+       qu'ignoree : le streamer qui tape 2 veut manifestement le plus
+       grand possible. */
+    const layout = {};
+    const echelle = parseFloat(p.get("taille"));
+    if (Number.isFinite(echelle)) {
+      layout.echelle = Math.min(1, Math.max(0.4, echelle));
+    }
+    /* Un bandeau pleine largeur n'a que deux bords ou se poser. */
+    const COINS = ["haut", "bas"];
+    const coin = text("coin");
+    if (coin && COINS.indexOf(coin) !== -1) layout.coin = coin;
+    if (Object.keys(layout).length) out.layout = layout;
+
     return out;
   }
 

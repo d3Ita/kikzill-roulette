@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-3.5.6-35c8f0" alt="Version 3.5.6">
+  <img src="https://img.shields.io/badge/version-3.7.1-35c8f0" alt="Version 3.7.1">
   <img src="https://img.shields.io/badge/installation-aucune-2ea043" alt="Aucune installation">
   <img src="https://img.shields.io/badge/OBS-28%2B-302E31?logo=obsstudio&logoColor=white" alt="OBS Studio 28 ou plus">
   <img src="https://img.shields.io/badge/Twitch-chat-9146FF?logo=twitch&logoColor=white" alt="Twitch">
@@ -38,7 +38,7 @@
   <img src="docs/apercu.png" alt="La roulette en cours : un rail de Warframes et un rail d'armes, chacun arrete sur son gagnant encadre d'or">
 </p>
 
-<p align="center"><em>Le fond est transparent dans OBS : seul le panneau se voit, par-dessus ton jeu.</em></p>
+<p align="center"><em>Le fond est transparent dans OBS : seul le bandeau se voit, par-dessus ton jeu.</em></p>
 
 ---
 
@@ -227,7 +227,9 @@ Quelques choix, pour que ca tienne sur une source OBS :
 - **Le train n'affiche qu'un echantillon** de la liste : 488 wagons au lieu de 864 pour les 288 armes, pour un defilement identique a l'oeil.
 - **Images en WebP** : 70 Mo d'images d'origine ramenes a 3,3 Mo.
 - **La police est dans le depot**, pas sur un CDN : une source OBS qui demarre avant le reseau affichait la roulette dans la police de secours le temps du chargement. 40 Ko pour quatre graisses.
-- **Les noms longs se coupent aux mots** : « FuraxWraith » est un seul mot pour le navigateur, qui ne pouvait que le trancher n'importe ou ou le reduire jusqu'a l'illisible. On lui indique ou sont les mots, et le nom passe a la ligne en gardant sa taille. Sur les 480 noms, 453 tiennent en pleine taille et aucun ne deborde.
+- **Les noms longs se coupent aux mots** : « FuraxWraith » est un seul mot pour le navigateur, qui ne pouvait que le trancher n'importe ou ou le reduire jusqu'a l'illisible. On lui indique ou sont les mots, et le nom passe a la ligne en gardant sa taille. Les 480 noms tiennent en pleine taille, aucun ne deborde.
+- **C'est un bandeau, pas un panneau** : retour d'usage, un panneau centre de 900 px masquait l'essentiel du jeu pendant pres d'une minute. L'overlay prend maintenant toute la largeur et environ 170 px de haut — un sixieme de l'image au lieu des quatre cinquiemes — et se colle au bord haut ou bas (`?coin=bas`), a la hauteur qu'on veut (`?taille=0.7`).
+- **Les rails et le resultat partagent la meme bande** : ils se croisent en fondu au lieu de s'empiler, donc la barre garde exactement la meme hauteur du debut a la fin. Le cadrage du jeu ne bouge jamais.
 - **Le verrou est toujours relache**, meme si un tirage echoue : pas d'overlay fige jusqu'au rechargement.
 - **Mouvement reduit respecte** : avec le reglage systeme correspondant, le resultat s'affiche sans animation.
 

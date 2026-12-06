@@ -501,3 +501,69 @@ code {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ============================================================
+   BORD DE L'ECRAN (mini plan)
+   ------------------------------------------------------------
+   Une liste deroulante aurait demande de traduire « en haut » en
+   image mentale. Ce rectangle EST l'ecran, et la bande qu'on
+   allume a la place et la proportion qu'aura vraiment le bandeau.
+   Le libelle reste dans chaque case pour les lecteurs d'ecran.
+   ============================================================ */
+.w-pos {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: repeat(6, 1fr);
+  gap: 4px;
+  aspect-ratio: 16 / 9;
+  padding: 5px;
+  border: 1px solid var(--h-line-2);
+  border-radius: var(--h-radius-sm);
+  background:
+    linear-gradient(180deg, rgba(53, 200, 240, 0.05), transparent 60%),
+    var(--h-field);
+}
+
+.w-pos__cell { position: relative; cursor: pointer; }
+.w-pos__cell input { position: absolute; opacity: 0; width: 0; height: 0; }
+.w-pos__cell span {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border: 1px dashed rgba(126, 230, 255, 0.20);
+  border-radius: 4px;
+  /* Le mot reste lu par les lecteurs d'ecran, il sort juste du cadre. */
+  text-indent: -9999px;
+  overflow: hidden;
+  transition: background var(--h-t), border-color var(--h-t), box-shadow var(--h-t);
+}
+.w-pos__cell:hover span {
+  border-color: rgba(126, 230, 255, 0.45);
+  background: rgba(53, 200, 240, 0.08);
+}
+.w-pos__cell input:checked + span {
+  border: 1px solid var(--h-cyan);
+  background: linear-gradient(180deg, rgba(53, 200, 240, 0.55), rgba(53, 200, 240, 0.26));
+  box-shadow: 0 0 0 1px rgba(53, 200, 240, 0.30), 0 4px 18px rgba(53, 200, 240, 0.25);
+}
+.w-pos__cell input:focus-visible + span {
+  outline: 2px solid var(--h-cyan);
+  outline-offset: 2px;
+}
+
+.w-pos__cell--haut { grid-row: 1; }
+.w-pos__cell--bas  { grid-row: 6; }
+
+/* Le curseur de hauteur : les bordures et le fond d'un champ texte
+   ne lui vont pas, il n'y a rien a encadrer. */
+.w-in input[type="range"] {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: var(--h-cyan);
+  height: 28px;
+  cursor: pointer;
+}
+.w-in input[type="range"]:hover { border-color: transparent; }
+.w-in input[type="range"]:focus { box-shadow: none; }
+.w-in input[type="range"]:focus-visible { outline: 2px solid var(--h-cyan); outline-offset: 3px; }

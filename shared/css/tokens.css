@@ -69,12 +69,16 @@
   --k-bevel-sm:    10px;      /* coupe des wagons et cartes */
   --k-radius-soft:  4px;
 
-  /* --- Typographie : tailles pensees pour un stream compresse --- */
+  /* --- Typographie : tailles pensees pour un stream compresse ---
+     Le bandeau a resserre tout le monde : le titre tient sur deux
+     lignes dans sa colonne, le nom tire au sort partage sa carte
+     avec l'image au lieu de la surmonter. Ce sont des tailles de
+     barre, pas de panneau. */
   --k-font: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif;
-  --k-fs-title:  31px;
-  --k-fs-label:  15px;
-  --k-fs-name:   34px;
-  --k-fs-wagon:  13px;
+  --k-fs-title:  22px;
+  --k-fs-label:  14px;
+  --k-fs-name:   28px;
+  --k-fs-wagon:  12px;
   --k-tracking:  0.22em;      /* lettrage large = signature Orokin */
 
   /* --- Ombres et lueurs --- */
@@ -88,8 +92,12 @@
   --k-t-slow:   650ms;
   --k-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* --- Dimensions de la roulette (lues aussi par le JS) --- */
-  --k-wagon-size: 112px;
-  --k-wagon-gap:  14px;
-  --k-rail-height: 152px;
+  /* --- Dimensions de la roulette (lues aussi par le JS) ---
+     Toute la hauteur du bandeau descend de ces trois valeurs :
+     un rail de 116 px, l'intitule au-dessus et les marges donnent
+     une barre d'environ 170 px sur une source 1080p, soit un
+     sixieme de l'image au lieu des quatre cinquiemes d'avant. */
+  --k-wagon-size: 96px;
+  --k-wagon-gap:  12px;
+  --k-rail-height: 116px;
 }

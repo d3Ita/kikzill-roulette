@@ -15,15 +15,31 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* La scene occupe toute la source OBS, quelle que soit sa taille. */
+/* La scene occupe toute la source OBS, quelle que soit sa taille.
+
+   Le bandeau se colle a un bord. Il n'y a donc que deux places
+   possibles, en haut ou en bas, et aucune marge : un bandeau qui
+   flotte a 30 px du bord se lit comme une fenetre posee sur le jeu,
+   alors que colle au bord il se lit comme l'habillage de la chaine. */
 .k-stage {
   width: 100%;
   height: 100%;
   display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding-top: 90px;
+  flex-direction: column;
+  justify-content: flex-start;
 }
+.k-stage[data-coin="bas"] { justify-content: flex-end; }
+
+/* --- Taille -------------------------------------------------
+   zoom et non transform : zoom reduit la hauteur reellement
+   occupee, donc le bandeau reste colle a son bord. transform
+   n'aurait change que l'affichage, en laissant un vide derriere.
+
+   L'echelle porte sur le contenu, pas sur le panneau : la barre
+   doit garder ses deux bords d'ecran quelle que soit sa hauteur.
+   Un bloc en largeur auto reste plein dans un contexte zoome, la
+   largeur disponible etant divisee par le meme facteur. */
+.k-panel__inner { zoom: var(--k-echelle, 1); }
 
 /* ------------------------------------------------------------
    Panneau principal : cadre dore biseaute facon Orokin
@@ -39,77 +55,82 @@ html, body {
   );
 }
 
+/* Le lisere dore faisait le tour d'un panneau. Un bandeau n'a que
+   deux cotes visibles : l'or passe donc sur la seule arete qui
+   compte, celle qui separe la barre de l'image du jeu (plus bas,
+   sur .k-panel__inner::before).
+
+   Le bandeau entre en glissant depuis son propre bord, jamais par
+   dessus le jeu : --k-entree change de signe selon le bord. */
 .k-panel {
-  width: 900px;
-  padding: 1.5px;                                   /* epaisseur du lisere dore */
-  background: linear-gradient(150deg,
-    var(--k-gold-bright) 0%, var(--k-gold) 28%,
-    var(--k-gold-deep) 55%, var(--k-gold) 100%);
-  box-shadow: var(--k-shadow-panel), 0 0 70px -20px var(--k-gold-glow);
+  width: 100%;
+  padding: 0;
+  background: none;
+  box-shadow: none;
   opacity: 0;
-  transform: translateY(18px) scale(0.985);
+  transform: translateY(var(--k-entree, -22px));
   transition: opacity var(--k-t-slow) var(--k-ease-out),
               transform var(--k-t-slow) var(--k-ease-out);
 }
+.k-stage[data-coin="bas"] .k-panel { --k-entree: 22px; }
 .k-panel[hidden] { display: none; }
-.k-panel.is-visible { opacity: 1; transform: translateY(0) scale(1); }
+.k-panel.is-visible { opacity: 1; transform: translateY(0); }
 
 .k-panel__inner {
   --b: calc(var(--k-bevel) - 1px);
   background:
     radial-gradient(120% 80% at 50% -10%, rgba(200,164,74,0.09), transparent 60%),
     var(--k-panel);
-  padding: 38px 42px 30px;
+  padding: 13px 34px 16px;
   display: flex;
-  flex-direction: column;
-  gap: 26px;
+  flex-direction: row;
+  align-items: center;
+  gap: 30px;
   position: relative;
   overflow: hidden;
 }
 
-/* Ornements d'angle : petits losanges dores, signature Orokin */
-.k-ornament {
-  position: absolute;
-  width: 7px; height: 7px;
-  background: var(--k-gold);
-  transform: rotate(45deg);
-  box-shadow: 0 0 10px var(--k-gold-glow);
-  pointer-events: none;
-}
-.k-ornament--tl { top: 16px;    left: 16px; }
-.k-ornament--tr { top: 16px;    right: 16px; }
-.k-ornament--bl { bottom: 16px; left: 16px; }
-.k-ornament--br { bottom: 16px; right: 16px; }
-
 /* ------------------------------------------------------------
    Titre
    ------------------------------------------------------------ */
+/* Le titre tient la gauche de la barre, sur deux lignes, et un
+   trait vertical le separe du contenu : c'est une colonne
+   d'interface, pas une banderole. */
 .k-title {
+  flex: none;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 22px;
   font-size: var(--k-fs-title);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: var(--k-tracking);
-  text-align: center;
+  text-align: left;
   color: var(--k-gold-bright);
   text-shadow: var(--k-shadow-text), 0 0 24px var(--k-gold-glow);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
 }
-/* Traits dores de part et d'autre du titre */
-.k-title::before, .k-title::after {
+.k-title__texte { max-width: 190px; line-height: 1.12; }
+
+/* Les deux traits horizontaux encadraient un titre centre. Il n'en
+   reste qu'un, vertical, a la limite du contenu. */
+.k-title::before { display: none; }
+.k-title::after {
   content: "";
-  height: 1px;
-  width: 90px;
-  background: linear-gradient(90deg, transparent, var(--k-gold));
+  width: 1px;
+  align-self: stretch;
+  background: linear-gradient(180deg,
+    transparent, rgba(200,164,74,0.55) 18%,
+    rgba(200,164,74,0.55) 82%, transparent);
 }
-.k-title::after { background: linear-gradient(90deg, var(--k-gold), transparent); }
 
 /* ------------------------------------------------------------
    Rails
    ------------------------------------------------------------ */
-.k-rails { display: flex; flex-direction: column; gap: 20px; }
+/* Cote a cote : c'est ce qui rend le bandeau possible. Empiles, les
+   deux rails faisaient a eux seuls la hauteur d'un tiers d'ecran. */
+.k-rails { display: flex; flex-direction: row; gap: 28px; min-width: 0; }
+.k-rail-block { flex: 1; min-width: 0; }
 
 .k-rail-label {
   font-size: var(--k-fs-label);
@@ -118,7 +139,7 @@ html, body {
   letter-spacing: var(--k-tracking);
   color: var(--k-text-gold);
   text-shadow: var(--k-shadow-text);
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -238,8 +259,8 @@ html, body {
 }
 
 .k-wagon img {
-  width: 68px;
-  height: 68px;
+  width: 56px;
+  height: 56px;
   object-fit: contain;
   filter: drop-shadow(0 3px 5px rgba(0,0,0,0.8));
 }
@@ -291,29 +312,31 @@ html, body {
 /* ------------------------------------------------------------
    Resultat : cartes du loadout
    ------------------------------------------------------------ */
+/* Plus de repli en hauteur : le resultat occupe la meme case que
+   les rails (voir la derniere section) et ne fait qu'apparaitre. */
 .k-result {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 18px;
+  justify-content: center;
+  gap: 24px;
   opacity: 0;
-  max-height: 0;
-  overflow: hidden;
-  transition: opacity var(--k-t-base) var(--k-ease-out),
-              max-height var(--k-t-slow) var(--k-ease-out);
+  transition: opacity var(--k-t-base) var(--k-ease-out);
 }
-.k-result.is-visible { opacity: 1; max-height: 420px; }
+.k-result.is-visible { opacity: 1; }
 
+/* Un intitule de plus couterait une ligne a une barre qui n'en a
+   pas, et chaque carte porte deja le sien. On le garde pour les
+   lecteurs d'ecran, qui annoncent la zone en entier. */
 .k-result__title {
-  font-size: var(--k-fs-label);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: var(--k-tracking);
-  color: var(--k-text-gold);
-  text-shadow: var(--k-shadow-text);
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-.k-cards { display: flex; align-items: center; gap: 26px; }
+.k-cards { display: flex; align-items: center; gap: 22px; }
 
 .k-plus {
   font-size: 30px;
@@ -325,7 +348,10 @@ html, body {
 .k-card {
   --b: var(--k-bevel-sm);
   position: relative;
-  width: 196px;
+  /* Dans une barre, une carte carree gaspille la largeur et reclame
+     la hauteur qu'on cherche a economiser : l'image passe a gauche,
+     le texte a droite. */
+  width: auto;
   padding: 1.5px;
   background: linear-gradient(150deg, var(--k-gold) 0%, var(--k-gold-deep) 50%, var(--k-gold) 100%);
   clip-path: polygon(
@@ -349,16 +375,25 @@ html, body {
   background:
     radial-gradient(90% 60% at 50% 0%, rgba(200,164,74,0.14), transparent 70%),
     linear-gradient(180deg, rgba(26,22,16,0.96), rgba(8,7,10,0.98));
-  padding: 18px 16px 16px;
+  padding: 10px 22px 10px 12px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+}
+
+/* L'intitule et le nom forment une colonne a droite de l'image. */
+.k-card__bloc {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 10px;
+  align-items: flex-start;
+  min-width: 0;
+  max-width: 290px;
 }
 
 .k-card__img {
-  width: 104px;
-  height: 104px;
+  width: 84px;
+  height: 84px;
   object-fit: contain;
   filter: drop-shadow(0 4px 12px rgba(0,0,0,0.9));
 }
@@ -375,7 +410,7 @@ html, body {
   font-size: var(--k-fs-name);
   font-weight: 800;
   line-height: 1.1;
-  text-align: center;
+  text-align: left;
   color: var(--k-text);
   text-shadow: var(--k-shadow-text), 0 0 20px rgba(200,164,74,0.25);
 
@@ -390,7 +425,8 @@ html, body {
    Filigrane
    ------------------------------------------------------------ */
 .k-watermark {
-  align-self: flex-end;
+  flex: none;
+  align-self: center;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -439,6 +475,10 @@ html, body {
   cursor: pointer;
   clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
 }
+
+/* Bandeau en bas : le bouton d'essai se poserait dessus, juste sur le
+   titre. Il passe en haut, du cote reste libre. */
+.k-stage[data-coin="bas"] ~ .k-test-btn { bottom: auto; top: 24px; }
 .k-test-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .k-test-btn:focus-visible { outline: 2px solid var(--k-energy); outline-offset: 3px; }
 
@@ -588,92 +628,56 @@ html, body {
   background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
 }
 
-/* --- Double lisere interieur ---------------------------------
-   Un seul trait dore, c'est une bordure. Deux traits separes d'un
-   cheveu, c'est une piece usinee. */
-.k-panel__inner::after {
-  content: "";
-  position: absolute;
-  inset: 9px;
-  border: 1px solid rgba(200,164,74,0.16);
-  pointer-events: none;
-  z-index: 2;
-  clip-path: inherit;
-}
+/* --- L'arete doree -------------------------------------------
+   Toute l'identite du cadre tient maintenant sur une ligne : celle
+   qui separe le bandeau de l'image du jeu. Elle court d'un bord a
+   l'autre, s'allume au centre et s'eteint aux extremites, pour que
+   la barre ne paraisse pas coupee net.
 
-/* --- Lumiere rasante sur l'arete haute ----------------------- */
+   Un seul trait dore, c'est une bordure. Deux traits separes d'un
+   cheveu, c'est une piece usinee : le second suit a 6 px. */
 .k-panel__inner::before {
   content: "";
   position: absolute;
-  top: 0; left: 8%; right: 8%;
-  height: 1px;
+  left: 0; right: 0;
+  bottom: 0;
+  height: 2px;
   background: linear-gradient(90deg,
-    transparent, rgba(242,220,166,0.55) 25%, rgba(242,220,166,0.55) 75%, transparent);
+    rgba(200,164,74,0) 0%, var(--k-gold) 10%,
+    var(--k-gold-bright) 50%, var(--k-gold) 90%, rgba(200,164,74,0) 100%);
+  box-shadow: 0 0 24px var(--k-gold-glow);
   pointer-events: none;
   z-index: 2;
 }
 
-/* --- Equerres d'angle ----------------------------------------
-   Les losanges de 7 px se lisaient comme quatre points perdus. Une
-   equerre qui s'eteint en s'eloignant de l'angle tient le cadre :
-   l'oeil complete le trait, et le panneau parait serti.
-
-   Les quatre reutilisent le meme dessin, retourne par symetrie :
-   un seul jeu de regles a maintenir. */
-.k-ornament {
-  width: 44px;
-  height: 44px;
-  background: none;
-  transform: none;
-  box-shadow: none;
-}
-.k-ornament::before,
-.k-ornament::after {
+.k-panel__inner::after {
   content: "";
   position: absolute;
-  top: 0;
-  left: 0;
-}
-.k-ornament::before {
-  width: 44px;
-  height: 2px;
-  background: linear-gradient(90deg, var(--k-gold-bright), rgba(200,164,74,0));
-}
-.k-ornament::after {
-  width: 2px;
-  height: 44px;
-  background: linear-gradient(180deg, var(--k-gold-bright), rgba(200,164,74,0));
+  left: 0; right: 0;
+  bottom: 6px;
+  height: 1px;
+  background: linear-gradient(90deg,
+    transparent, rgba(200,164,74,0.22) 14%,
+    rgba(200,164,74,0.22) 86%, transparent);
+  pointer-events: none;
+  z-index: 2;
 }
 
-.k-ornament--tl { top: 15px;    left: 15px;  transform: none; }
-.k-ornament--tr { top: 15px;    right: 15px; transform: scaleX(-1); }
-.k-ornament--bl { bottom: 15px; left: 15px;  transform: scaleY(-1); }
-.k-ornament--br { bottom: 15px; right: 15px; transform: scale(-1); }
+/* Colle en bas d'ecran, la barre se retourne : l'arete passe en
+   haut, du cote du jeu. */
+.k-stage[data-coin="bas"] .k-panel__inner::before { bottom: auto; top: 0; }
+.k-stage[data-coin="bas"] .k-panel__inner::after  { bottom: auto; top: 6px; }
 
-/* --- Bandeau d'en-tete ---------------------------------------
-   Il y a eu quatre ornements sous ce titre, et aucun ne tenait. La
-   raison est qu'aucun ne SERVAIT a rien : c'etait de la decoration
-   ajoutee sur un panneau qui n'en demandait pas, et le titre portait
-   deja deux traits qui l'encadrent.
+/* --- Plus d'equerres d'angle ---------------------------------
+   Elles tenaient le cadre d'un panneau. Un bandeau colle a un bord
+   n'a plus que deux angles a l'ecran, aux extremites, ou personne
+   ne regarde : l'arete doree fait seule ce travail. */
 
-   Ce qui manquait n'etait pas un motif mais de la structure. Le titre
-   a maintenant sa propre plaque, qui court d'un bord a l'autre et se
-   termine par un lisere : l'en-tete est separe du contenu comme dans
-   une vraie interface, et plus rien n'est pose la pour faire joli.
+/* --- L'en-tete, c'est la barre elle-meme ---------------------
+   Le titre a eu sa propre plaque tant qu'il coiffait un panneau.
+   Ici il n'y a plus de haut ni de bas a separer : la barre EST
+   l'en-tete, et le titre y tient simplement sa colonne. */
 
-   Les marges negatives annulent le padding du panneau pour que la
-   plaque aille jusqu'aux bords. Les equerres d'angle passent au-dessus
-   (z-index), sinon la plaque les recouvrirait. */
-.k-title {
-  margin: -38px -42px 0;
-  padding: 34px 42px 20px;
-  background:
-    linear-gradient(180deg, rgba(0,0,0,0.50), rgba(0,0,0,0.10)),
-    linear-gradient(180deg, rgba(200,164,74,0.05), transparent 70%);
-  box-shadow: inset 0 -1px 0 rgba(200,164,74,0.22);
-}
-
-.k-ornament { z-index: 3; }
 
 /* --- Le titre est grave, pas ecrit ---------------------------
    Une couleur pleine donne un titre de page web. Un degrade decoupe
@@ -858,23 +862,24 @@ html, body {
     inset 0 -22px 30px -22px rgba(0,0,0,0.95);
 }
 
-/* Trait de separation entre l'objet et son nom. */
+/* Trait de separation entre l'intitule et le nom. Dans une carte
+   couchee, il court sous l'intitule et s'eteint vers la droite :
+   il souligne au lieu de cloisonner. */
 .k-card__label {
   position: relative;
-  padding-top: 9px;
-  width: 100%;
-  text-align: center;
+  padding: 0 0 7px;
+  width: auto;
+  text-align: left;
 }
 .k-card__label::before {
   content: "";
   position: absolute;
-  top: 0;
-  left: 18%;
-  right: 18%;
+  bottom: 0;
+  left: 0;
+  right: 0;
   height: 1px;
   background: linear-gradient(90deg,
-    transparent, var(--k-gold-faint) 20%, var(--k-gold) 50%,
-    var(--k-gold-faint) 80%, transparent);
+    var(--k-gold) 0%, var(--k-gold-faint) 55%, transparent 100%);
 }
 
 /* --- La revelation du resultat -------------------------------
@@ -916,4 +921,34 @@ html, body {
   .k-card.is-revealed,
   .k-card.is-revealed .k-card__inner::after { animation: none; }
   .k-card__inner::after { opacity: 0; }
+}
+
+/* ============================================================
+   RAILS ET RESULTAT PARTAGENT LA MEME PLACE
+   ------------------------------------------------------------
+   Retour d'usage : l'overlay masquait une bonne part du jeu, et
+   trop longtemps. La duree est traitee ailleurs (resultVisibleMs,
+   ramene de 45 s a 12 s) ; ici c'est la place.
+
+   Dans un bandeau, la hauteur est la ressource rare. Empiler les
+   rails PUIS le resultat la doublerait — ou ferait sauter la barre
+   au moment precis ou tout le monde la regarde.
+
+   Les deux occupent donc la meme case de grille et se croisent en
+   fondu. La barre garde la meme hauteur du debut a la fin : le
+   cadrage du jeu ne bouge jamais, et le spectateur n'a rien a
+   relire ailleurs.
+   ============================================================ */
+.k-zone {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.k-zone > * { grid-area: 1 / 1; }
+
+.k-rails { transition: opacity var(--k-t-base) var(--k-ease-out); }
+
+.k-panel.est-resultat .k-rails {
+  opacity: 0;
+  pointer-events: none;
 }

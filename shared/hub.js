@@ -132,6 +132,22 @@
     return name ? [name.toLowerCase()] : [];
   }
 
+  const COIN_MOTS = {
+    haut: "en haut de l'écran",
+    bas:  "en bas de l'écran"
+  };
+
+  function coinChoisi() {
+    return (doc.querySelector('[name="coin"]:checked') || {}).value || "haut";
+  }
+
+  /* Le curseur parle en pourcents, l'overlay en facteur. La conversion
+     vit ici pour que l'adresse et le texte affiche ne divergent jamais. */
+  function taillePct() {
+    const pct = parseInt(value("taille"), 10);
+    return Number.isFinite(pct) ? pct : 100;
+  }
+
   /* Ce qui empeche de fabriquer une adresse utilisable. */
   function troubles() {
     const list = [];
@@ -194,10 +210,17 @@
     const message = value("message");
     if (message && message !== (entry.mode.announce || "")) params.set("message", message);
 
-    [["tempsmort", 10], ["duree", 7], ["suspense", 2.2], ["affichage", 45]].forEach(pair => {
+    [["tempsmort", 10], ["duree", 7], ["suspense", 2.2], ["affichage", 12]].forEach(pair => {
       const raw = value(pair[0]);
       if (raw !== "" && parseFloat(raw) !== pair[1]) params.set(pair[0], raw);
     });
+
+    /* Place et taille : on n'ecrit que ce qui s'ecarte du reglage d'usine,
+       pour que l'adresse reste courte et lisible une fois collee dans OBS. */
+    if (coinChoisi() !== "haut") params.set("coin", coinChoisi());
+
+    const pct = taillePct();
+    if (pct !== 100) params.set("taille", String(pct / 100));
 
     if (extra) Object.keys(extra).forEach(key => params.set(key, extra[key]));
 
@@ -218,6 +241,12 @@
   const copyBtn   = $("#copy");
   const tryBtn    = $("#try");
   const msgHelp   = $("#message-help");
+  const tailleEcho = $("#taille-echo");
+
+  /* Hauteur du bandeau a sa taille maximale, mesuree sur l'overlay.
+     L'afficher en pixels evite le « 60 %, mais 60 % de quoi ? », et
+     dit tout de suite ce que ca coute a l'image du jeu. */
+  const BANDEAU_PX = 169;
 
   let messageTouched = false;
   field("message").addEventListener("input", () => { messageTouched = true; });
@@ -239,6 +268,11 @@
       field("message").value = entry.mode.announce || "";
       messageTouched = false;
     }
+    const pct = taillePct();
+    tailleEcho.textContent = pct + " % — une bande d'environ " +
+      Math.round(BANDEAU_PX * pct / 100) + " pixels de haut, " +
+      COIN_MOTS[coinChoisi()] + ".";
+
     msgHelp.textContent = "Disponible : " +
       entry.mode.sources.map(key => "{" + key + "}").join(", ") +
       " — remplace par le resultat tire au sort.";
@@ -309,12 +343,16 @@
      ------------------------------------------------------------ */
   const NAMES = ["chaine", "lancement", "recompense", "robot", "robotAutre", "phrase",
                  "commande", "mods", "mode", "bot", "jeton", "message",
-                 "tempsmort", "duree", "suspense", "affichage"];
+                 "tempsmort", "duree", "suspense", "affichage", "coin", "taille"];
+
+  /* Boutons radio : la valeur est celle qui est cochee, pas celle du
+     premier element du groupe. field() rendrait toujours le premier. */
+  const RADIOS = ["lancement", "mode", "coin"];
 
   function save() {
     const data = {};
     NAMES.forEach(name => {
-      const node = name === "lancement" || name === "mode"
+      const node = RADIOS.indexOf(name) !== -1
         ? doc.querySelector('[name="' + name + '"]:checked')
         : field(name);
       if (!node) return;
@@ -333,7 +371,7 @@
 
     NAMES.forEach(name => {
       if (!(name in data)) return;
-      if (name === "lancement" || name === "mode") {
+      if (RADIOS.indexOf(name) !== -1) {
         const node = doc.querySelector('[name="' + name + '"][value="' + data[name] + '"]');
         if (node) node.checked = true;
         return;

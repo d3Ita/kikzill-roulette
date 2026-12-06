@@ -6,8 +6,8 @@
   <title>Kikzill Roulette — mise en place</title>
   <link rel="icon" type="image/png" href="docs/favicon.png">
   <link rel="apple-touch-icon" href="docs/favicon.png">
-  <link rel="stylesheet" href="shared/css/tokens.css?v=3.5.6">
-  <link rel="stylesheet" href="shared/css/hub.css?v=3.5.6">
+  <link rel="stylesheet" href="shared/css/tokens.css?v=3.7.1">
+  <link rel="stylesheet" href="shared/css/hub.css?v=3.7.1">
 </head>
 <body>
 
@@ -175,6 +175,37 @@
 <!-- ============================ le facultatif ============================ -->
 <section class="w-extra">
 
+  <details class="w-det w-det--wide" open>
+    <summary>Sa place et sa taille à l'écran <span class="w-tag">conseillé</span></summary>
+
+    <p class="w-note">
+      La roulette est un bandeau : elle prend toute la largeur de l'écran mais
+      seulement une bande en hauteur, donc le jeu reste visible pendant tout le
+      tirage. Tu choisis ici le bord où elle se pose et la hauteur qu'elle prend.
+    </p>
+
+    <div class="w-row">
+      <div class="w-in">
+        <span class="w-in__label">Le bord où elle se pose</span>
+        <div class="w-pos" role="radiogroup" aria-label="Bord de l'écran">
+          <label class="w-pos__cell w-pos__cell--haut" title="En haut de l'écran">
+            <input type="radio" name="coin" value="haut" checked><span>En haut de l'écran</span>
+          </label>
+          <label class="w-pos__cell w-pos__cell--bas" title="En bas de l'écran">
+            <input type="radio" name="coin" value="bas"><span>En bas de l'écran</span>
+          </label>
+        </div>
+        <small class="w-in__help">Ce rectangle est ton écran : clique la bande que tu veux.</small>
+      </div>
+
+      <label class="w-in">
+        <span class="w-in__label">Sa hauteur</span>
+        <input name="taille" type="range" min="40" max="100" step="5" value="100">
+        <small class="w-in__help" id="taille-echo"></small>
+      </label>
+    </div>
+  </details>
+
   <details class="w-det w-det--wide">
     <summary>Faire parler la roulette dans ton chat <span class="w-tag">facultatif</span></summary>
 
@@ -235,7 +266,7 @@
       </label>
       <label class="w-in">
         <span class="w-in__label">Résultat affiché <em>(s)</em></span>
-        <input name="affichage" type="number" min="1" step="1" placeholder="45">
+        <input name="affichage" type="number" min="1" step="1" placeholder="12">
       </label>
     </div>
   </details>
@@ -257,11 +288,11 @@
   <button class="w-btn w-btn--quiet" type="button" id="reset" hidden>Tout effacer</button>
 </footer>
 
-<script src="shared/config.defaults.js?v=3.5.6"></script>
-<script src="shared/config.js?v=3.5.6"></script>
-<script src="shared/settings.js?v=3.5.6"></script>
-<script src="games/warframe.js?v=3.5.6"></script>
-<script src="shared/vendor/tmi.min.js?v=3.5.6"></script>
-<script src="shared/hub.js?v=3.5.6"></script>
+<script src="shared/config.defaults.js?v=3.7.1"></script>
+<script src="shared/config.js?v=3.7.1"></script>
+<script src="shared/settings.js?v=3.7.1"></script>
+<script src="games/warframe.js?v=3.7.1"></script>
+<script src="shared/vendor/tmi.min.js?v=3.7.1"></script>
+<script src="shared/hub.js?v=3.7.1"></script>
 </body>
 </html>

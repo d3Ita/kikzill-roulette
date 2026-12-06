@@ -53,17 +53,38 @@ window.Kikzill.configDefaults = {
      --------------------------------------------------------------- */
   announces: {},
 
-  /* --- Rythme ---------------------------------------------------- */
+  /* --- Rythme ----------------------------------------------------
+     resultVisibleMs etait a 45 s. Avec les 9 s de rotation, l'overlay
+     restait pres d'une minute devant le jeu : bien trop long en
+     direct. 12 s suffisent pour lire le resultat.
+     Reglable dans l'adresse OBS avec ?affichage=<secondes>.
+     --------------------------------------------------------------- */
   timing: {
     cooldownMs:       10 * 60 * 1000,  // temps mort apres un tirage
     spinMs:                 7000,      // duree de rotation d'un rail
     betweenRailsMs:         2200,      // suspense entre deux rails
-    resultVisibleMs:  45 * 1000        // affichage du resultat
+    resultVisibleMs:  12 * 1000        // affichage du resultat
+  },
+
+  /* --- Place prise a l'ecran ------------------------------------
+     L'overlay est un bandeau : il prend toute la largeur et se colle
+     a un bord. Il ne masque donc qu'une bande, et le jeu reste
+     visible de part et d'autre.
+
+     echelle : 0.4 a 1. Elle regle la HAUTEUR de la barre, pas sa
+               largeur, qui reste pleine. 0.75 donne environ 128 px
+               sur une source 1080p.
+     coin    : le bord ou se poser, "haut" ou "bas".
+     Dans l'adresse OBS : ?taille=0.75&coin=bas
+     --------------------------------------------------------------- */
+  layout: {
+    echelle: 1,
+    coin:    "haut"
   },
 
   /* --- Mise a jour ----------------------------------------------
      Vide = aucune verification de version au chargement.
      --------------------------------------------------------------- */
-  version:    "3.5.6",
+  version:    "3.7.1",
   versionUrl: ""
 };
