@@ -49,7 +49,14 @@
       inner.appendChild(el("div", "k-ornament k-ornament--" + corner));
     });
 
-    if (spec.title) inner.appendChild(el("h1", "k-title", spec.title));
+    if (spec.title) {
+      /* Le texte est dans son propre element : le titre porte un degrade
+         decoupe sur la lettre, et ce decoupage effacerait les deux traits
+         lateraux s'ils etaient dans le meme element. */
+      const titre = el("h1", "k-title");
+      titre.appendChild(el("span", "k-title__texte", spec.title));
+      inner.appendChild(titre);
+    }
 
     const railsBox = el("div", "k-rails");
     inner.appendChild(railsBox);
@@ -152,46 +159,50 @@
        s'afficher dans tous les cas. */
     const REVEAL_FALLBACK_MS = 600;
 
-    /* La carte de resultat fait 196px de large et le nom s'affiche en
-       32px : au-dela d'une dizaine de caracteres, « ViperWraith » se
-       coupait en « ViperWrai / th » en plein milieu du mot. C'est
-       l'element le plus regarde de l'overlay, en direct.
+    /* Le nom tire au sort est l'element le plus regarde de l'overlay, en
+       direct. La carte fait 196px de large : « ViperWraith » s'y coupait
+       en « ViperWrai / th », en plein milieu du mot.
 
-       On reduit donc la taille selon la longueur. Les paliers sont
-       deduits de la police, qui est fixe : pas de mesure a l'execution,
-       donc pas de scintillement au moment ou la carte se revele. */
-    const NOM_PX_MAX = 32;   // la taille de reference, dans tokens.css
-    const NOM_PX_MIN = 14;   // en dessous, illisible a l'antenne
+       Une table de paliers par longueur ne marche pas : « PrismaTwin-
+       Gremlins » et « FocusedNosamCutter » font tous deux 18 caracteres
+       et n'ont pas la meme largeur. On mesure donc, une fois, au moment
+       de reveler la carte. */
+    const NOM_PX_MAX = 34;   // la taille de reference, dans tokens.css
+    const NOM_PX_MIN = 16;   // en dessous, illisible a l'antenne
+    const NOM_LIGNES = 2;    // au-dela, la carte s'etire pour rien
 
     function ajusterNom(node, texte) {
-      node.textContent = texte;
-      node.style.fontSize = "";
+      const coupe = K.pointsDeCoupe(texte);
+      node.textContent = coupe;
 
-      /* On mesure au lieu de deviner : « PrismaTwinGremlins » et
-         « FocusedNosamCutter » font tous deux 18 caracteres et n'ont pas
-         la meme largeur. Une table par longueur se trompe forcement.
+      /* Deux cas, et un seul critere ne peut pas couvrir les deux.
 
-         La comparaison se fait contre la largeur utile du PARENT, pas
-         contre celle du nom : il est centre dans une colonne flex, donc
-         sa propre largeur suit son contenu et ne deborde jamais
-         d'elle-meme. Mesure-le sur lui et on ne detecte rien. */
-      node.style.whiteSpace = "nowrap";
+         « Ambassador » n'a aucun point de coupe : le couper donnerait
+         « Ambassad / or ». Il doit donc tenir sur UNE ligne, quitte a
+         retrecir.
 
-      const boite = node.parentNode;
-      const style = global.getComputedStyle(boite);
-      const dispo = boite.clientWidth
-                  - parseFloat(style.paddingLeft || 0)
-                  - parseFloat(style.paddingRight || 0);
+         « AdvancedNosamCutter » en a trois : il peut s'etaler sur deux
+         lignes a pleine taille plutot que de descendre a 21 px.
+
+         D'ou : on compte les morceaux, et on autorise autant de lignes
+         qu'il y a de quoi couper. */
+      const morceaux = coupe.split(/[\s\u200B]+/).filter(Boolean).length;
+      const lignesMax = morceaux > 1 ? NOM_LIGNES : 1;
 
       let px = NOM_PX_MAX;
-      while (px > NOM_PX_MIN && node.scrollWidth > dispo) {
-        px -= 1;
+      for (; px > NOM_PX_MIN; px -= 1) {
         node.style.fontSize = px + "px";
-      }
 
-      /* Un nom qui ne rentre toujours pas au plus petit revient a la
-         ligne : mieux vaut deux lignes que du texte coupe hors cadre. */
-      if (node.scrollWidth > dispo) node.style.whiteSpace = "";
+        /* La hauteur d'une ligne est MESUREE, pas calculee. scrollHeight
+           porte deux ou trois pixels de rab que « taille x interligne »
+           ne prevoit pas : avec la formule, meme « Ash » paraissait
+           deborder et tombait a 21 px. */
+        node.style.whiteSpace = "nowrap";
+        const uneLigne = node.scrollHeight;
+        node.style.whiteSpace = "";
+
+        if (node.scrollHeight <= uneLigne * lignesMax + 2) break;
+      }
     }
 
     function revealCard(entry, name) {

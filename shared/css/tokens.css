@@ -1,4 +1,42 @@
 /* ============================================================
+   Typographie
+   ------------------------------------------------------------
+   Chakra Petch (licence OFL, voir shared/polices/OFL.txt). Ses
+   angles coupes reprennent le biseau des panneaux : la police et
+   le cadre racontent la meme chose. Elle est servie depuis le
+   depot, pas depuis un CDN : une source OBS qui demarre avant le
+   reseau affichait la roulette en Arial le temps du chargement.
+   ============================================================ */
+@font-face {
+  font-family: 'Chakra Petch';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('../polices/chakra-petch-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Chakra Petch';
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+  src: url('../polices/chakra-petch-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Chakra Petch';
+  font-style: normal;
+  font-weight: 600;
+  font-display: block;
+  src: url('../polices/chakra-petch-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Chakra Petch';
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  src: url('../polices/chakra-petch-700.woff2') format('woff2');
+}
+
+/* ============================================================
    KIKZILL ROULETTE — DESIGN TOKENS
    Identite visuelle Tenno / Orokin.
    Change une valeur ici, tous les overlays suivent.
@@ -32,10 +70,10 @@
   --k-radius-soft:  4px;
 
   /* --- Typographie : tailles pensees pour un stream compresse --- */
-  --k-font: 'Outfit', 'Segoe UI', system-ui, sans-serif;
-  --k-fs-title:  28px;
+  --k-font: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif;
+  --k-fs-title:  31px;
   --k-fs-label:  15px;
-  --k-fs-name:   32px;
+  --k-fs-name:   34px;
   --k-fs-wagon:  13px;
   --k-tracking:  0.22em;      /* lettrage large = signature Orokin */
 

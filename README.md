@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-3.4.1-35c8f0" alt="Version 3.4.1">
+  <img src="https://img.shields.io/badge/version-3.5.6-35c8f0" alt="Version 3.5.6">
   <img src="https://img.shields.io/badge/installation-aucune-2ea043" alt="Aucune installation">
   <img src="https://img.shields.io/badge/OBS-28%2B-302E31?logo=obsstudio&logoColor=white" alt="OBS Studio 28 ou plus">
   <img src="https://img.shields.io/badge/Twitch-chat-9146FF?logo=twitch&logoColor=white" alt="Twitch">
@@ -212,9 +212,11 @@ shared/
   twitch.js                lien avec le chat
   hub.js                   l'assistant
   css/                     tokens.css (couleurs, tailles), overlay.css, hub.css
+  polices/                 la police, servie depuis le depot (licence OFL)
 games/warframe.js          les sources et les modes du jeu
 data/                      les noms tirables
 assets/                    les images, en WebP
+assets/habillage/          les textures du panneau
 overlays/warframe/         l'overlay, pour les trois modes
 outils/version.py          estampille une version avant publication
 ```
@@ -224,6 +226,8 @@ Quelques choix, pour que ca tienne sur une source OBS :
 - **Le gagnant est tire avant l'animation**, puis le train est anime pour atterrir dessus. Le tirage est uniforme sur toute la liste, et rien n'est mesure dans le DOM pendant le defilement.
 - **Le train n'affiche qu'un echantillon** de la liste : 488 wagons au lieu de 864 pour les 288 armes, pour un defilement identique a l'oeil.
 - **Images en WebP** : 70 Mo d'images d'origine ramenes a 3,3 Mo.
+- **La police est dans le depot**, pas sur un CDN : une source OBS qui demarre avant le reseau affichait la roulette dans la police de secours le temps du chargement. 40 Ko pour quatre graisses.
+- **Les noms longs se coupent aux mots** : « FuraxWraith » est un seul mot pour le navigateur, qui ne pouvait que le trancher n'importe ou ou le reduire jusqu'a l'illisible. On lui indique ou sont les mots, et le nom passe a la ligne en gardant sa taille. Sur les 480 noms, 453 tiennent en pleine taille et aucun ne deborde.
 - **Le verrou est toujours relache**, meme si un tirage echoue : pas d'overlay fige jusqu'au rechargement.
 - **Mouvement reduit respecte** : avec le reglage systeme correspondant, le resultat s'affiche sans animation.
 

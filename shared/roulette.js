@@ -25,6 +25,20 @@
   const COPIES    = 5;    // tours de train rendus
   const TAIL      = 8;    // wagons de queue, pour ne jamais voir le vide
 
+  /* Montre au navigateur ou sont les mots dans « FuraxWraith ».
+
+     Sans ca, c'est UN SEUL mot pour lui : il ne peut que le tronquer a
+     l'ellipse ou le trancher n'importe ou. Une espace de largeur nulle
+     avant chaque majuscule interieure lui donne le droit de passer a la
+     ligne entre « Furax » et « Wraith ». Rien ne change au texte copie.
+
+     Definie ici parce que roulette.js se charge avant overlay.js, et que
+     les deux en ont besoin : les cases du rail et les cartes de resultat
+     coupent les noms au meme endroit. */
+  function pointsDeCoupe(texte) {
+    return String(texte).replace(/([a-z0-9&\-])([A-Z])/g, "$1\u200B$2");
+  }
+
   /* Lit une variable CSS numerique (ex: "112px" -> 112). */
   function cssNumber(name, fallback) {
     const raw = getComputedStyle(document.documentElement).getPropertyValue(name);
@@ -180,7 +194,7 @@
         }, { once: true });
 
         const span = document.createElement("span");
-        span.textContent = name;
+        span.textContent = pointsDeCoupe(name);
         span.title = name;
 
         wagon.appendChild(img);
@@ -280,6 +294,7 @@
   }
 
   K.Roulette = Roulette;
+  K.pointsDeCoupe = pointsDeCoupe;
   K.wait = wait;
   K.prefersReducedMotion = prefersReducedMotion;
 })(window);
