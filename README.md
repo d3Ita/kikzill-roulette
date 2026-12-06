@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-3.1.1-35c8f0" alt="Version 3.1.1">
+  <img src="https://img.shields.io/badge/version-3.2.0-35c8f0" alt="Version 3.2.0">
   <img src="https://img.shields.io/badge/installation-aucune-2ea043" alt="Aucune installation">
   <img src="https://img.shields.io/badge/OBS-28%2B-302E31?logo=obsstudio&logoColor=white" alt="OBS Studio 28 ou plus">
   <img src="https://img.shields.io/badge/Twitch-chat-9146FF?logo=twitch&logoColor=white" alt="Twitch">
@@ -163,13 +163,21 @@ L'assistant les ecrit pour toi, mais rien n'empeche de les ajuster a la main.
 | `phrase` | la phrase a reperer dans le chat |
 | `qui` | comptes autorises en plus du proprietaire, separes par des virgules |
 | `mods` | `1` pour autoriser tous les moderateurs |
-| `bot` et `jeton` | le compte qui ecrit dans le chat, et son jeton OAuth |
 | `message` | le message annonce ; `{warframe}` et `{arme}` sont remplaces par le resultat |
 | `tempsmort` | attente entre deux tirages, en minutes |
 | `duree` | duree de la rotation, en secondes |
 | `suspense` | attente entre deux rails, en secondes |
 | `affichage` | duree d'affichage du resultat, en secondes |
 | `test` | `1` pour le bouton de test, sans connexion au chat |
+
+Deux reglages ne sont **pas** dans cette moitie de l'adresse. Ils se placent apres un `#` :
+
+| Reglage | Ce que c'est |
+|---|---|
+| `bot` | le compte qui ecrit dans le chat |
+| `jeton` | son jeton OAuth |
+
+Un navigateur n'envoie jamais au serveur ce qui suit le `#`. Tout ce qui est avant part dans la requete et se retrouve dans les journaux d'acces de l'hebergeur ; ce qui est apres reste sur ta machine. C'est la raison pour laquelle le flux OAuth de Twitch renvoie lui-meme ses jetons dans un fragment. L'assistant s'en occupe tout seul : copie simplement l'adresse en entier.
 
 Pour fixer des valeurs par defaut communes a plusieurs overlays, copie `shared/config.exemple.js` en `shared/config.js`. Ce fichier n'est pas suivi par git, et l'adresse l'emporte sur lui.
 
@@ -213,7 +221,9 @@ Oui. Le site ne fait que distribuer des fichiers : chaque roulette tourne dans l
 Non. OBS garde l'adresse avec ta scene. Tu la colles une fois, et tu n'y touches plus.
 
 **Ou va mon jeton ?**
-Dans l'adresse de ta source OBS, sur ton PC. La page parle directement a Twitch depuis ton navigateur : il n'est envoye nulle part ailleurs. Evite seulement d'ouvrir les proprietes de la source pendant un direct.
+Dans l'adresse de ta source OBS, sur ton PC, apres le `#`. Cette partie-la n'est jamais transmise au serveur qui heberge la page : elle ne sort pas de ton navigateur, et n'apparait dans aucun journal d'acces. La page parle directement a Twitch, sans intermediaire.
+
+Il reste lisible a deux endroits, et c'est inevitable sans serveur : dans les proprietes de ta source OBS, et dans une collection de scenes exportee. Evite donc d'ouvrir ces proprietes pendant un direct, et utilise un compte de bot dedie plutot que ton compte principal. Si ca te gene, laisse le jeton vide : la roulette tire et affiche le resultat sans lui.
 
 **Et sans internet ?**
 Un overlay heberge a besoin de la connexion. Telecharge le depot en ZIP et ouvre `index.html` : le meme code fonctionne en local, et l'assistant fabrique alors une adresse `file:///`.

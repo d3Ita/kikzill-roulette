@@ -371,6 +371,17 @@ code {
 
 .w-echo { font-size: 13px; color: var(--h-dim); line-height: 1.5; }
 
+/* La note sur le fragment : elle porte un avertissement, pas une
+   explication de plus. Elle doit se distinguer du reste du panneau. */
+.w-echo--secret {
+  margin-top: 10px;
+  padding: 9px 11px;
+  border-left: 3px solid var(--h-cyan);
+  border-radius: 0 6px 6px 0;
+  background: rgba(53, 200, 240, .08);
+  color: var(--h-cyan-soft);
+}
+
 .w-btn {
   font-family: var(--k-font);
   font-size: 14.5px;

@@ -50,8 +50,6 @@
      config.js, qui gagne sur les valeurs d'usine.
 
        ?chaine=    la chaine a ecouter
-       &bot=       compte qui ecrit dans le chat   (facultatif)
-       &jeton=     son jeton OAuth                 (facultatif)
        &qui=       autres comptes autorises, separes par des virgules
        &mods=1     autoriser tous les moderateurs
        &phrase=    phrase declencheuse de ce mode
@@ -60,9 +58,35 @@
        &duree=     rotation en secondes
        &suspense=  attente entre deux rails, en secondes
        &affichage= duree d'affichage du resultat, en secondes
+
+     Et apres le # , parce qu'un navigateur ne l'envoie pas au serveur :
+
+       #bot=       compte qui ecrit dans le chat   (facultatif)
+       &jeton=     son jeton OAuth                 (facultatif)
      ------------------------------------------------------------ */
+  /* Les reglages se lisent dans les DEUX moities de l'adresse.
+
+     Apres le « ? » : ce qui n'a rien de secret (chaine, mode, durees).
+     Apres le « # » : le compte du bot et son jeton. Un navigateur
+     n'envoie jamais le fragment au serveur, donc ce qui s'y trouve
+     n'apparait pas dans les journaux d'acces de l'hebergeur.
+
+     On lit quand meme le jeton apres le « ? » : les adresses fabriquees
+     avant ce changement sont deja collees dans des OBS, elles doivent
+     continuer a marcher. Le fragment gagne en cas de doublon. */
+  function readParams() {
+    const p = new global.URLSearchParams(global.location.search);
+
+    const hash = String(global.location.hash || "").replace(/^#/, "");
+    if (hash) {
+      const h = new global.URLSearchParams(hash);
+      h.forEach(function (valeur, cle) { p.set(cle, valeur); });
+    }
+    return p;
+  }
+
   function urlConfig() {
-    const p   = new global.URLSearchParams(global.location.search);
+    const p   = readParams();
     const out = {};
 
     const text = key => {

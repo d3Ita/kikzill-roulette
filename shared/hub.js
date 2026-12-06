@@ -161,7 +161,18 @@
      ------------------------------------------------------------ */
   function buildUrl(extra) {
     const entry  = currentEntry();
-    const params = new global.URLSearchParams();
+
+    /* Deux sacs, et la difference est une question de securite.
+
+       params  part apres le « ? » : le navigateur l'envoie au serveur a
+               chaque chargement, et les serveurs journalisent les adresses.
+       secrets part apres le « # » : un navigateur n'envoie JAMAIS le
+               fragment au serveur. C'est la pour ca que le flux OAuth de
+               Twitch y renvoie lui-meme ses jetons.
+
+       Donc rien d'identifiant dans params. */
+    const params  = new global.URLSearchParams();
+    const secrets = new global.URLSearchParams();
 
     params.set("mode", entry.modeKey);
     params.set("chaine", value("chaine"));
@@ -176,8 +187,8 @@
     if (how === "commande" && value("mods")) params.set("mods", "1");
 
     if (value("bot") && value("jeton")) {
-      params.set("bot", value("bot"));
-      params.set("jeton", value("jeton"));
+      secrets.set("bot", value("bot"));
+      secrets.set("jeton", value("jeton"));
     }
 
     const message = value("message");
@@ -190,14 +201,17 @@
 
     if (extra) Object.keys(extra).forEach(key => params.set(key, extra[key]));
 
-    return base + entry.game.page + "?" + params.toString();
+    const adresse = base + entry.game.page + "?" + params.toString();
+    const caches  = secrets.toString();
+    return caches ? adresse + "#" + caches : adresse;
   }
 
   /* ------------------------------------------------------------
      Mise a jour de la page
      ------------------------------------------------------------ */
-  const out       = $("#url-out");
-  const warn      = $("#warn");
+  const out        = $("#url-out");
+  const secretNote = $("#secret-note");
+  const warn       = $("#warn");
   const result    = doc.querySelector(".w-result");
   const etapes    = doc.querySelectorAll("[data-step]");
   const echo      = $("#phrase-echo");
@@ -266,6 +280,17 @@
       warn.textContent = "";
       out.value = buildUrl(null);
       copyBtn.disabled = tryBtn.disabled = false;
+
+      /* Le jeton vit apres le # pour ne pas partir chez l'hebergeur.
+         Du coup il FAUT copier l'adresse entiere : quelqu'un qui
+         s'arrete au # aurait une roulette muette sans savoir pourquoi. */
+      const aUnJeton = !!(value("bot") && value("jeton"));
+      secretNote.hidden = !aUnJeton;
+      secretNote.textContent = aUnJeton
+        ? "Copie l'adresse en entier, y compris ce qui suit le « # » : "
+          + "ton jeton est la, et c'est ce qui l'empeche d'etre envoye a "
+          + "l'hebergeur du site."
+        : "";
 
       const how = (doc.querySelector('[name="lancement"]:checked') || {}).value;
       const who = operatorsFor();
