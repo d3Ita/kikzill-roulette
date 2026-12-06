@@ -386,12 +386,33 @@ html, body {
    ------------------------------------------------------------ */
 .k-watermark {
   align-self: flex-end;
-  font-size: 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  color: var(--k-gold);
+}
+
+.k-watermark__nom {
+  font-size: 13px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: var(--k-tracking);
-  color: var(--k-gold);
-  opacity: 0.45;
+  opacity: 0.5;
+}
+
+/* L'adresse reste en minuscules : une URL en capitales se lit mal, et
+   celle-ci est faite pour etre recopiee depuis un ecran de stream.
+
+   Elle est plus grosse et moins transparente que l'ancienne signature :
+   a 1080p redimensionne en 720p, ou sur un telephone, 11px a 0.38
+   d'opacite n'etait tout simplement pas lisible. Un lien qu'on ne peut
+   pas recopier ne sert a rien. */
+.k-watermark__lien {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  opacity: 0.5;
 }
 
 /* ------------------------------------------------------------

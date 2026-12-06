@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-3.3.1-35c8f0" alt="Version 3.3.1">
+  <img src="https://img.shields.io/badge/version-3.4.0-35c8f0" alt="Version 3.4.0">
   <img src="https://img.shields.io/badge/installation-aucune-2ea043" alt="Aucune installation">
   <img src="https://img.shields.io/badge/OBS-28%2B-302E31?logo=obsstudio&logoColor=white" alt="OBS Studio 28 ou plus">
   <img src="https://img.shields.io/badge/Twitch-chat-9146FF?logo=twitch&logoColor=white" alt="Twitch">

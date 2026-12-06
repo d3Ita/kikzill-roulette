@@ -97,7 +97,14 @@
     result.appendChild(srText);
 
     inner.appendChild(result);
-    inner.appendChild(el("div", "k-watermark", "kikzill"));
+    /* Signature. Le lien est la pour le spectateur qui voit la roulette
+       et veut la meme : c'est l'assistant qu'il lui faut, pas le code.
+       Il reste discret : il s'affiche en direct, derriere le jeu. */
+    const marque = el("div", "k-watermark");
+    marque.appendChild(el("span", "k-watermark__nom", "kikzill"));
+    marque.appendChild(el("span", "k-watermark__lien",
+                          "d3ita.github.io/kikzill-roulette"));
+    inner.appendChild(marque);
 
     panel.appendChild(inner);
     stage.appendChild(panel);
