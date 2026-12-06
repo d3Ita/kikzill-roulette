@@ -378,7 +378,12 @@ html, body {
   text-align: center;
   color: var(--k-text);
   text-shadow: var(--k-shadow-text), 0 0 20px rgba(200,164,74,0.25);
-  word-break: break-word;
+
+  /* normal + overflow-wrap : on coupe aux espaces en priorite, et on ne
+     tranche un mot que s'il ne rentre vraiment pas. break-word coupait
+     « ViperWraith » alors qu'il suffisait de le reduire. */
+  word-break: normal;
+  overflow-wrap: break-word;
 }
 
 /* ------------------------------------------------------------

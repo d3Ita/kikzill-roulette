@@ -139,6 +139,8 @@
         entry.img.onload = entry.img.onerror = null;
         entry.card.classList.remove("is-revealed");
         entry.name.textContent = "…";
+        entry.name.style.fontSize = "";
+        entry.name.style.whiteSpace = "";
         entry.img.removeAttribute("src");
       });
       rails.forEach(rail => rail.reset());
@@ -150,8 +152,50 @@
        s'afficher dans tous les cas. */
     const REVEAL_FALLBACK_MS = 600;
 
+    /* La carte de resultat fait 196px de large et le nom s'affiche en
+       32px : au-dela d'une dizaine de caracteres, « ViperWraith » se
+       coupait en « ViperWrai / th » en plein milieu du mot. C'est
+       l'element le plus regarde de l'overlay, en direct.
+
+       On reduit donc la taille selon la longueur. Les paliers sont
+       deduits de la police, qui est fixe : pas de mesure a l'execution,
+       donc pas de scintillement au moment ou la carte se revele. */
+    const NOM_PX_MAX = 32;   // la taille de reference, dans tokens.css
+    const NOM_PX_MIN = 14;   // en dessous, illisible a l'antenne
+
+    function ajusterNom(node, texte) {
+      node.textContent = texte;
+      node.style.fontSize = "";
+
+      /* On mesure au lieu de deviner : « PrismaTwinGremlins » et
+         « FocusedNosamCutter » font tous deux 18 caracteres et n'ont pas
+         la meme largeur. Une table par longueur se trompe forcement.
+
+         La comparaison se fait contre la largeur utile du PARENT, pas
+         contre celle du nom : il est centre dans une colonne flex, donc
+         sa propre largeur suit son contenu et ne deborde jamais
+         d'elle-meme. Mesure-le sur lui et on ne detecte rien. */
+      node.style.whiteSpace = "nowrap";
+
+      const boite = node.parentNode;
+      const style = global.getComputedStyle(boite);
+      const dispo = boite.clientWidth
+                  - parseFloat(style.paddingLeft || 0)
+                  - parseFloat(style.paddingRight || 0);
+
+      let px = NOM_PX_MAX;
+      while (px > NOM_PX_MIN && node.scrollWidth > dispo) {
+        px -= 1;
+        node.style.fontSize = px + "px";
+      }
+
+      /* Un nom qui ne rentre toujours pas au plus petit revient a la
+         ligne : mieux vaut deux lignes que du texte coupe hors cadre. */
+      if (node.scrollWidth > dispo) node.style.whiteSpace = "";
+    }
+
     function revealCard(entry, name) {
-      entry.name.textContent = name;
+      ajusterNom(entry.name, String(name));
       result.classList.add("is-visible");
 
       const url = entry.rail.imageUrl(name);
