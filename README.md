@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-3.2.1-35c8f0" alt="Version 3.2.1">
+  <img src="https://img.shields.io/badge/version-3.3.0-35c8f0" alt="Version 3.3.0">
   <img src="https://img.shields.io/badge/installation-aucune-2ea043" alt="Aucune installation">
   <img src="https://img.shields.io/badge/OBS-28%2B-302E31?logo=obsstudio&logoColor=white" alt="OBS Studio 28 ou plus">
   <img src="https://img.shields.io/badge/Twitch-chat-9146FF?logo=twitch&logoColor=white" alt="Twitch">
@@ -136,10 +136,23 @@ Dans un navigateur le fond est blanc : c'est normal, l'overlay est transparent p
 
 ## Ajouter une Warframe ou une arme
 
+Le plus souvent, tu n'as rien a faire : une veille hebdomadaire suit l'API de Warframe et ajoute les nouvelles armes toute seule. Les nouvelles Warframes, elles, ouvrent une issue et attendent ton accord — elles sont rares, tres visibles a l'ecran, et c'est la que l'API s'est deja montree trompeuse.
+
+```
+python outils/veille.py rapport                  # ce qui est nouveau
+python outils/veille.py ajouter frames Narin     # ajoute une Warframe
+```
+
+Le script telecharge l'image, la convertit en WebP a la bonne taille et met a jour `data/`. Il refuse d'ajouter plus de 30 entrees d'un coup sans `--forcer` : un tel saut signale un filtre casse, pas une avalanche de nouveautes.
+
+**A la main**, si tu preferes :
+
 1. Depose l'image dans `assets/warframes/` ou `assets/armes-warframe/` — **WebP**, fond transparent, environ 192 px de cote.
 2. Ajoute son nom dans `data/warframes.js` ou `data/armes-warframe.js`.
 
 Le nom du fichier doit etre **exactement** le nom de l'entree : `Excalibur` → `assets/warframes/Excalibur.webp`. Une image manquante n'arrete pas la roulette : la case reste vide et la console le signale.
+
+Les visuels proviennent du wiki Warframe et appartiennent a Digital Extremes.
 
 ## Ajouter un jeu
 
