@@ -13,11 +13,12 @@ a jour du jeu, la roulette prenait du retard sans que personne ne le voie.
 Le tri est STRUCTUREL : il s'appuie sur la categorisation du jeu, pas sur
 une liste de noms a maintenir. C'est ce qui lui permet de tenir face aux
 nouveautes que personne n'a encore vues. Les criteres sont juste en
-dessous : c'est la qu'il faut venir le jour ou l'API change de forme.
+dessous : c'est la qu'il faut venir le jour ou la source change de forme.
 """
 import argparse
 import io
 import json
+import lzma
 import os
 import re
 import sys
@@ -26,36 +27,54 @@ import urllib.request
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-API = "https://api.warframestat.us"
-
-# Les visuels. Chaque entree porte un champ `imageName` ; cette adresse
-# redirige vers l'image correspondante, en 512x512. C'est plus fiable que
-# `wikiaThumbnail`, absent d'un tiers des entrees.
-IMAGES = "https://cdn.warframestat.us/img/"
+# ------------------------------------------------------------------
+# LA SOURCE : l'export public de Digital Extremes.
+# ------------------------------------------------------------------
+# On lisait api.warframestat.us, un miroir communautaire. Il est pratique
+# — noms nettoyes, images servies toutes pretes — mais il est DERIVE de
+# l'export officiel, et il ne se reconstruit que quand ses mainteneurs
+# s'en occupent.
+#
+# Le 2026-12-14, cinq jours apres la sortie de la mise a jour Tau, le
+# miroir ignorait encore Brysko, Dabormu, Rain & Shine et Vondar, quand
+# l'export officiel les avait tous. Une veille en retard de cinq jours
+# sur le jeu ne remplit pas son role.
+#
+# On lit donc la source, et on refait ici le nettoyage que le miroir
+# faisait pour nous. C'est le prix a payer, il est paye juste en dessous.
+BASE = "https://content.warframe.com/PublicExport"
 
 # On se presente, sans jamais donner l'identite de qui que ce soit.
 AGENT = "kikzill-roulette-veille/1.0"
 
 
 # ------------------------------------------------------------------
-# LE TRI. Tout ce qui suit a ete etabli en comparant l'API a la main.
+# LE TRI. Tout ce qui suit a ete etabli en comparant l'export a la main.
 # ------------------------------------------------------------------
 
 # Warframes : la seule categorie qui contienne des frames jouables.
-# Elle ecarte d'un coup Helminth (pas de categorie, ce n'est pas une
-# frame), les Necramechs Bonewidow et Voidrig (MechSuits), et le doublon
-# « Orion & Sirius » (SpecialItems) dont la vraie entree est
-# « Sirius & Orion ».
+# Elle ecarte d'un coup les Archwings (SpaceSuits), les Necramechs
+# Bonewidow et Voidrig (MechSuits), et le doublon « Orion & Sirius »
+# (SpecialItems) dont la vraie entree est « Sirius & Orion ».
 FRAMES_CATEGORIE = {"Suits"}
 
 # Armes : les trois categories d'armes de Warframe. Elle ecarte les amps
-# d'operateur (OperatorAmps, par exemple Sirocco), qui ne sont pas des
-# armes de Warframe.
+# d'operateur, les armes de sentinelle et celles d'Archwing.
 ARMES_CATEGORIES = {"Pistols", "LongGuns", "Melee"}
 
-# Les Zaws sont des armes modulaires : « Balla » est une lame, pas une
-# arme. Tirer au sort un composant n'aurait aucun sens a l'ecran.
-ARMES_TYPES_EXCLUS = {"Zaw Component"}
+# L'export est BRUT : la ou le miroir communautaire servait 635 armes, il
+# en sert 847, pieces detachees comprises. Ces trois marqueurs, lus dans
+# le chemin interne (`uniqueName`), retirent 180 entrees qui ne sont pas
+# des armes qu'on peut tirer au sort :
+#
+#   /Lotus/Types/        armes de compagnon, de vehicule, objets divers
+#   OperatorAmplifiers   pieces d'amp d'operateur (Prism, Scaffold, Brace)
+#   Modular              pieces d'armes modulaires : Zaws, Kitguns
+#
+# Le chemin interne plutot que le nom : « Balla » est une lame de Zaw et
+# « Catchmoon » un canon de Kitgun, mais rien dans ces deux noms ne le
+# dit. Le chemin, lui, le dit toujours.
+ARMES_CHEMINS_EXCLUS = ("/Lotus/Types/", "OperatorAmplifiers", "Modular")
 
 # Variantes : la roulette tire des armes de base. Une Prime ou une Kuva
 # est la meme arme, et doublerait les chances de la voir sortir.
@@ -66,7 +85,7 @@ VARIANTES = (
 )
 
 # Au-dela, on n'ajoute plus rien tout seul : un tel saut veut dire que le
-# filtre est casse ou que l'API a change de forme, pas que Digital
+# filtre est casse ou que l'export a change de forme, pas que Digital
 # Extremes a sorti trente armes dans la semaine.
 SEUIL_ALERTE = 30
 
@@ -75,8 +94,9 @@ BOITE = 192
 
 COTES = {
     "frames": {
-        "label":   "Warframes",
-        "api":     "/warframes",
+        "label":    "Warframes",
+        "manifeste": "ExportWarframes_en.json",
+        "cle":       "ExportWarframes",
         "data":    os.path.join("data", "warframes.js"),
         "variable": "warframes",
         "assets":  os.path.join("assets", "warframes"),
@@ -84,8 +104,9 @@ COTES = {
         "source":  "assets/warframes/",
     },
     "armes": {
-        "label":   "armes",
-        "api":     "/weapons",
+        "label":    "armes",
+        "manifeste": "ExportWeapons_en.json",
+        "cle":       "ExportWeapons",
         "data":    os.path.join("data", "armes-warframe.js"),
         "variable": "armesWarframe",
         "assets":  os.path.join("assets", "armes-warframe"),
@@ -99,30 +120,84 @@ COTES = {
 # Lecture
 # ------------------------------------------------------------------
 
-def recuperer(chemin):
-    """Interroge l'API. Leve une exception plutot que de rendre du vide :
-    une veille qui echoue en silence ferait croire qu'il n'y a rien de
-    nouveau, ce qui est exactement le contraire de son role."""
-    requete = urllib.request.Request(API + chemin, headers={"User-Agent": AGENT})
+def _telecharger_brut(url):
+    """Leve une exception plutot que de rendre du vide : une veille qui
+    echoue en silence ferait croire qu'il n'y a rien de nouveau, ce qui
+    est exactement le contraire de son role."""
+    requete = urllib.request.Request(url, headers={"User-Agent": AGENT})
     with urllib.request.urlopen(requete, timeout=90) as reponse:
-        return json.loads(reponse.read().decode("utf-8"))
+        return reponse.read()
+
+
+def index_export():
+    """La liste des manifestes publies, avec l'empreinte du jour.
+
+    Le fichier est un flux LZMA_ALONE sans marqueur de fin : Python
+    refuse de le decompresser et rend « Corrupt input data ». On declare
+    donc la taille inconnue (les huit octets de taille passes a 0xFF) et
+    on garde ce qui sort avant l'erreur de fin de flux, qui est tout le
+    contenu. C'est le contournement d'usage pour ces flux-la."""
+    brut = _telecharger_brut(BASE + "/index_en.txt.lzma")
+    truque = brut[:5] + b"\xff" * 8 + brut[13:]
+    decompresseur = lzma.LZMADecompressor(format=lzma.FORMAT_ALONE)
+    try:
+        sortie = decompresseur.decompress(truque)
+    except lzma.LZMAError:
+        sortie = b""
+    if not sortie:
+        raise RuntimeError("index de l'export illisible")
+
+    lignes = [l for l in sortie.decode("utf-8", "replace").splitlines() if l.strip()]
+    return {l.split("!")[0]: l for l in lignes}
+
+
+def manifeste(nom_fichier, cle):
+    """Un manifeste de l'export, par son nom court (l'empreinte change a
+    chaque publication, on la lit dans l'index).
+
+    strict=False : ces fichiers contiennent des caracteres de controle
+    bruts dans les descriptions, que le JSON interdit. Le parseur strict
+    s'arrete dessus ; nous n'avons besoin que des noms et des chemins."""
+    url = BASE + "/Manifest/" + urllib.parse.quote(nom_fichier, safe="!+-_.~")
+    texte = _telecharger_brut(url).decode("utf-8", "replace")
+    return json.loads(texte, strict=False).get(cle, [])
+
+
+def recuperer(cote):
+    info = COTES[cote]
+    return manifeste(index_export()[info["manifeste"]], info["cle"])
+
+
+def nettoyer_nom(nom):
+    """L'export etiquette certains noms : « <ARCHWING> Veritux ». Le
+    miroir communautaire retirait ces etiquettes ; sans ce nettoyage,
+    treize armes deja presentes dans le projet ressortaient a chaque
+    passage comme disparues."""
+    return re.sub(r"^<[^>]*>\s*", "", nom or "").strip()
 
 
 def aplatir(nom):
     """Pour comparer des noms ecrits differemment de part et d'autre :
-    le projet ecrit « Sirius&Orion », l'API « Sirius & Orion »."""
+    le projet ecrit « Sirius&Orion », l'export « Sirius & Orion »."""
     return re.sub(r"[\s&'-]+", "", nom).lower()
 
 
 def est_variante(nom):
-    return any(marque in nom for marque in VARIANTES)
+    """Sans tenir compte de la casse : le projet notait « Mk1- » quand
+    l'export ecrit « MK1- », et les cinq MK1 passaient au travers."""
+    bas = nom.lower()
+    return any(marque.lower() in bas for marque in VARIANTES)
 
 
 def retenues(cote, brut):
-    """Applique le tri structurel et rend {nom aplati: entree}."""
+    """Applique le tri structurel et rend {nom aplati: entree}.
+
+    L'entree rendue porte son nom NETTOYE : tout ce qui suit (comparaison,
+    nom du fichier image, ecriture dans data/) doit voir le meme nom que
+    le projet, pas l'etiquette interne de l'export."""
     gardees = {}
     for item in brut:
-        nom = item.get("name") or ""
+        nom = nettoyer_nom(item.get("name"))
         if not nom or est_variante(nom):
             continue
 
@@ -132,13 +207,15 @@ def retenues(cote, brut):
         else:
             if item.get("productCategory") not in ARMES_CATEGORIES:
                 continue
-            if item.get("type") in ARMES_TYPES_EXCLUS:
+            chemin = item.get("uniqueName") or ""
+            if any(marque in chemin for marque in ARMES_CHEMINS_EXCLUS):
                 continue
 
         cle = aplatir(nom)
-        # L'API sert parfois deux fois la meme entree : on garde la
-        # premiere, elles ne different que par des champs annexes.
-        gardees.setdefault(cle, item)
+        # L'export sert parfois deux fois la meme entree (Mausolon y est
+        # trois fois) : on garde la premiere, elles ne different que par
+        # des champs annexes.
+        gardees.setdefault(cle, dict(item, name=nom))
     return gardees
 
 
@@ -189,7 +266,7 @@ def ecrire_liste(cote, noms):
 # ------------------------------------------------------------------
 
 def convertir(octets, destination):
-    """PNG du wiki -> .webp au format des images existantes.
+    """PNG de l'export -> .webp au format des images existantes.
 
     Trois voies, de la meilleure a la pire. Le projet lui-meme reste sans
     dependance : c'est un outil de maintenance, pas l'overlay. Si rien
@@ -230,12 +307,31 @@ def deporter_sur_cwebp(octets, destination):
         os.unlink(source)
 
 
+# Le miroir communautaire servait les images sur une adresse construite a
+# partir d'un champ `imageName`. L'export, lui, tient un manifeste a part
+# qui associe chaque chemin interne a sa texture. On le lit une fois pour
+# toute la session : il pese 20 000 entrees, c'est une requete, pas une
+# par image.
+_TEXTURES = None
+
+
+def textures():
+    global _TEXTURES
+    if _TEXTURES is None:
+        entrees = manifeste(index_export()["ExportManifest.json"], "Manifest")
+        _TEXTURES = {e.get("uniqueName"): e.get("textureLocation") for e in entrees}
+    return _TEXTURES
+
+
 def image_de(item):
-    """L'adresse du visuel d'une entree, ou None."""
-    nom = item.get("imageName")
-    if nom:
-        return IMAGES + urllib.parse.quote(nom)
-    return item.get("wikiaThumbnail")
+    """L'adresse du visuel d'une entree, ou None.
+
+    Les icones de boutique sont en PNG 512x512 a fond transparent, soit
+    exactement ce que convertir() attend en entree."""
+    chemin = textures().get(item.get("uniqueName"))
+    if not chemin:
+        return None
+    return BASE + urllib.parse.quote(chemin, safe="/!+-_.~")
 
 
 def telecharger(url):
@@ -250,7 +346,7 @@ def telecharger(url):
 
 def comparer(cote):
     info    = COTES[cote]
-    brut    = recuperer(info["api"])
+    brut    = recuperer(cote)
     gardees = retenues(cote, brut)
     deja    = lire_liste(info["data"])
     plats   = {aplatir(n) for n in deja}
@@ -259,10 +355,12 @@ def comparer(cote):
         (item["name"] for cle, item in gardees.items() if cle not in plats),
         key=lambda n: n.lower())
 
-    # « Disparu » se mesure contre l'API ENTIERE, pas contre le tri :
+    # « Disparu » se mesure contre l'export ENTIER, pas contre le tri :
     # sinon une variante gardee volontairement, comme ViperWraith,
-    # ressortirait a chaque passage comme une anomalie.
-    tous = {aplatir(x.get("name") or "") for x in brut}
+    # ressortirait a chaque passage comme une anomalie. Les noms y sont
+    # nettoyes pour la meme raison qu'ailleurs : « <ARCHWING> Veritux »
+    # et « Veritux » doivent se reconnaitre.
+    tous = {aplatir(nettoyer_nom(x.get("name"))) for x in brut}
     disparus = sorted(n for n in deja if aplatir(n) not in tous)
 
     return {"nouveaux": nouveaux, "disparus": disparus,
@@ -290,7 +388,7 @@ def rapport():
             print("  rien de nouveau.")
 
         if etat["disparus"]:
-            print("  PLUS DANS L'API (%d) : %s" % (
+            print("  PLUS DANS L'EXPORT (%d) : %s" % (
                 len(etat["disparus"]), ", ".join(etat["disparus"])))
 
     return 1 if souci else 0
@@ -313,7 +411,7 @@ def ajouter(cote, demandes, tout=False, forcer=False):
     if len(demandes) > SEUIL_ALERTE and not forcer:
         print("STOP : %d entrees d'un coup, au-dela du seuil de %d."
               % (len(demandes), SEUIL_ALERTE), file=sys.stderr)
-        print("Un tel saut veut dire que le filtre est casse ou que l'API a",
+        print("Un tel saut veut dire que le filtre est casse ou que l'export a",
               file=sys.stderr)
         print("change de forme. Relis le rapport. Si c'est bien voulu, "
               "relance avec --forcer.", file=sys.stderr)
@@ -330,7 +428,7 @@ def ajouter(cote, demandes, tout=False, forcer=False):
 
         url = image_de(item)
         if not url:
-            rates.append((nom, "pas d'image dans l'API"))
+            rates.append((nom, "pas d'image dans l'export"))
             continue
 
         cible = os.path.join(dossier, item["name"] + ".webp")

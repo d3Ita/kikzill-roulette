@@ -5,3 +5,6 @@ node_modules/
 # Reglages personnels de chaque streamer : chaine, bot, jeton OAuth.
 # Modele suivi par git : shared/config.exemple.js
 shared/config.js
+
+# Python laisse ses caches a cote des outils.
+__pycache__/

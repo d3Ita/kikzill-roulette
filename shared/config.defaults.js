@@ -85,6 +85,6 @@ window.Kikzill.configDefaults = {
   /* --- Mise a jour ----------------------------------------------
      Vide = aucune verification de version au chargement.
      --------------------------------------------------------------- */
-  version:    "3.7.1",
+  version:    "3.8.0",
   versionUrl: ""
 };
